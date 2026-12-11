@@ -1,7 +1,15 @@
+import json
+from decimal import Decimal
+
 from fastapi import APIRouter, Request
 from fastapi.routing import APIRoute
 
 from app.core.errors import DomainError, ErrorDTO
+
+
+class DecimalJSONRequest(Request):
+    async def json(self):
+        return json.loads(await self.body(), parse_float=Decimal)
 
 
 class JSONRoute(APIRoute):
@@ -15,7 +23,9 @@ class JSONRoute(APIRoute):
             is_json = media_type == "application/json" or (
                 media_type.startswith("application/") and media_type.endswith("+json")
             )
-            if not is_json and await request.body():
+            if is_json:
+                return await handler(DecimalJSONRequest(request.scope, request.receive))
+            if await request.body():
                 raise DomainError("UNSUPPORTED_MEDIA_TYPE")
             return await handler(request)
 

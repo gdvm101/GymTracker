@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Exercise, Program, ProgramExercise, Workout, WorkoutExercise, WorkoutSet
+from app.schemas.training import WorkoutCreateDTO
 
 
 class TrainingRepository:
@@ -88,6 +89,22 @@ class TrainingRepository:
     def remove_program_exercise(self, entry: ProgramExercise):
         self.db.delete(entry)
 
+    def insert_workout(self, user_id: int, dto: WorkoutCreateDTO) -> int:
+        workout = Workout(user_id=user_id, date=dto.date, comment=dto.comment)
+        self.db.add(workout)
+        self.db.flush()
+
+        ordered = sorted(dto.exercises, key=lambda item: item.position)
+        entries = [WorkoutExercise(workout_id=workout.id, exercise_id=item.exercise_id, position=item.position)
+                   for item in ordered]
+        self.db.add_all(entries)
+        self.db.flush()
+        for entry, item in zip(entries, ordered, strict=True):
+            self.db.add_all(WorkoutSet(workout_exercise_id=entry.id, **work_set.model_dump())
+                            for work_set in sorted(item.sets, key=lambda row: row.set_number))
+        self.db.flush()
+        return workout.id
+
     def list_workouts(self, user_id: int):
         statement = (select(Workout.id, Workout.date, Workout.comment,
                             func.count(distinct(WorkoutExercise.id)).label("exercise_count"),
@@ -96,6 +113,15 @@ class TrainingRepository:
                      .where(Workout.user_id == user_id).group_by(Workout.id)
                      .order_by(Workout.date.desc(), Workout.id.desc()))
         return self.db.execute(statement).mappings().all()
+
+    def get_workout(self, user_id: int, workout_id: int):
+        statement = (select(Workout, WorkoutExercise, Exercise.name, WorkoutSet).select_from(Workout)
+                     .outerjoin(WorkoutExercise, WorkoutExercise.workout_id == Workout.id)
+                     .outerjoin(Exercise, Exercise.id == WorkoutExercise.exercise_id)
+                     .outerjoin(WorkoutSet, WorkoutSet.workout_exercise_id == WorkoutExercise.id)
+                     .where(Workout.user_id == user_id, Workout.id == workout_id)
+                     .order_by(WorkoutExercise.position, WorkoutSet.set_number))
+        return self.db.execute(statement).all()
 
     def count_workouts(self, user_id: int, date_from: date | None, date_to: date | None) -> int:
         statement = select(func.count()).select_from(Workout).where(Workout.user_id == user_id)
