@@ -123,10 +123,24 @@ class TrainingRepository:
                      .order_by(WorkoutExercise.position, WorkoutSet.set_number))
         return self.db.execute(statement).all()
 
-    def count_workouts(self, user_id: int, date_from: date | None, date_to: date | None) -> int:
-        statement = select(func.count()).select_from(Workout).where(Workout.user_id == user_id)
+    @staticmethod
+    def _workouts_in_period(statement, user_id: int, date_from: date | None, date_to: date | None):
+        statement = statement.where(Workout.user_id == user_id)
         if date_from is not None:
             statement = statement.where(Workout.date >= date_from)
         if date_to is not None:
             statement = statement.where(Workout.date <= date_to)
+        return statement
+
+    def count_workouts(self, user_id: int, date_from: date | None, date_to: date | None) -> int:
+        statement = self._workouts_in_period(select(func.count()).select_from(Workout), user_id, date_from, date_to)
         return self.db.scalar(statement)
+
+    def progress_rows(self, user_id: int, exercise_id: int, date_from: date | None, date_to: date | None):
+        statement = (select(Workout.id.label("workout_id"), Workout.date, func.max(WorkoutSet.weight).label("value"))
+                     .select_from(Workout)
+                     .join(WorkoutExercise, WorkoutExercise.workout_id == Workout.id)
+                     .join(WorkoutSet, WorkoutSet.workout_exercise_id == WorkoutExercise.id)
+                     .where(WorkoutExercise.exercise_id == exercise_id, WorkoutSet.repetitions > 0)
+                     .group_by(Workout.date, Workout.id).order_by(Workout.date, Workout.id))
+        return self.db.execute(self._workouts_in_period(statement, user_id, date_from, date_to)).mappings().all()

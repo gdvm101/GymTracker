@@ -1,21 +1,17 @@
-import re
 from datetime import date
+from decimal import Decimal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, ValidationInfo, field_validator
+from pydantic import BaseModel, ConfigDict, ValidationInfo, field_serializer, field_validator
+
+from app.schemas.common import CalendarDate
 
 
 class DateRangeDTO(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    date_from: date | None = None
-    date_to: date | None = None
-
-    @field_validator("date_from", "date_to", mode="before")
-    @classmethod
-    def calendar_date(cls, value):
-        if isinstance(value, str) and not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-            raise ValueError("Укажите дату в формате YYYY-MM-DD")
-        return value
+    date_from: CalendarDate | None = None
+    date_to: CalendarDate | None = None
 
     @field_validator("date_to")
     @classmethod
@@ -28,3 +24,19 @@ class DateRangeDTO(BaseModel):
 
 class SummaryDTO(BaseModel):
     workout_count: int
+
+
+class ProgressPointDTO(BaseModel):
+    workout_id: int
+    date: date
+    value: Decimal
+
+    @field_serializer("value", when_used="json")
+    def json_weight(self, value: Decimal) -> float:
+        return float(value)
+
+
+class ExerciseProgressDTO(BaseModel):
+    exercise_id: int
+    unit: Literal["kg"] = "kg"
+    points: list[ProgressPointDTO]

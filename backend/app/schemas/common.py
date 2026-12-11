@@ -1,6 +1,8 @@
+from datetime import date
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict
 
 
 class InputDTO(BaseModel):
@@ -11,3 +13,16 @@ def json_decimal(value: object) -> Decimal:
     if type(value) not in (int, float, Decimal):
         raise ValueError("Ожидается число")
     return Decimal(str(value))
+
+
+def calendar_date(value: object) -> date:
+    if type(value) is date:
+        return value
+    if isinstance(value, str) and len(value) == 10:
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() == value:
+            return parsed
+    raise ValueError("Укажите календарную дату в формате YYYY-MM-DD")
+
+
+CalendarDate = Annotated[date, BeforeValidator(calendar_date)]

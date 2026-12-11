@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError, WithJsonSchema, field_validator, model_validator
 
-from app.schemas.common import InputDTO, json_decimal
+from app.schemas.common import CalendarDate, InputDTO, json_decimal
 
 
 class BaseListQuery(BaseModel):
@@ -106,16 +106,6 @@ class ProgramListItemDTO(BaseModel):
     exercise_count: int
 
 
-def calendar_date(value: object) -> date:
-    if type(value) is date:
-        return value
-    if isinstance(value, str) and len(value) == 10:
-        parsed = date.fromisoformat(value)
-        if parsed.isoformat() == value:
-            return parsed
-    raise ValueError("Укажите календарную дату в формате YYYY-MM-DD")
-
-
 def distinct_numbers(items, field: str):
     seen = set()
     for index, item in enumerate(items):
@@ -162,7 +152,7 @@ class WorkoutExerciseInput(InputDTO):
 
 
 class WorkoutCreateDTO(InputDTO):
-    date: Annotated[date, BeforeValidator(calendar_date)]
+    date: CalendarDate
     comment: Annotated[str, StringConstraints(pattern=r"^[^\x00]*$")] | None = None
     exercises: list[WorkoutExerciseInput] = Field(min_length=1)
 
