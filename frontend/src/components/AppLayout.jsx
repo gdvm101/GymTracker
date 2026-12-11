@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useBlocker, useLocation } from "react-router-dom";
+import { useSession } from "../app/SessionProvider.jsx";
+import Brand from "./Brand.jsx";
+import ConfirmDialog from "./ConfirmDialog.jsx";
+
+export default function AppLayout() {
+  const { user, signOut } = useSession();
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [logoutDialog, setLogoutDialog] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+  const menuButton = useRef(null);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    (dirty || saving) && currentLocation.pathname !== nextLocation.pathname);
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function escape(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [menuOpen]);
+  useEffect(() => {
+    if (!dirty && !saving) return;
+    const warn = event => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, saving]);
+
+  async function logout() {
+    setLogoutDialog(false);
+    setLogoutBusy(true);
+    setLogoutError("");
+    try {
+      await signOut();
+    } catch (error) {
+      setLogoutError(error.message);
+      setLogoutBusy(false);
+    }
+  }
+  function askLogout() {
+    if (dirty) setLogoutDialog(true);
+    else logout();
+  }
+
+  return <div className="shell">
+    <header className="topbar">
+      <div className="container topbar-inner">
+        <Brand to="/app" /><span className="product">Тренировочный дневник</span>
+        <div className="header-actions">
+          <span className="account-name" title={user.email}>{user.name || user.email}</span>
+          <button type="button" className="secondary" disabled={saving || logoutBusy} onClick={askLogout}>
+            {logoutBusy ? "Выходим…" : "Выйти"}
+          </button>
+          <button type="button" ref={menuButton} className="menu-toggle secondary" aria-controls="personal-nav"
+            aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>Меню</button>
+        </div>
+      </div>
+    </header>
+    <div className="container private-grid">
+      <nav id="personal-nav" className={"side-nav " + (menuOpen ? "open" : "")} aria-label="Личный кабинет">
+        <NavLink end to="/app" onClick={() => setMenuOpen(false)}>Главная</NavLink>
+        <NavLink to="/app/profile" onClick={() => setMenuOpen(false)}>Профиль</NavLink>
+      </nav>
+      <main className="workspace">
+        {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}
+        <Outlet context={{ setDirty, setSaving }} />
+      </main>
+    </div>
+    {logoutDialog && <ConfirmDialog title="Уйти без сохранения?" message="Изменения профиля будут потеряны при выходе."
+      cancelLabel="Остаться" acceptLabel="Уйти" onCancel={() => setLogoutDialog(false)} onAccept={logout} />}
+    {blocker.state === "blocked" && <ConfirmDialog
+      title={saving ? "Идёт сохранение" : "Уйти без сохранения?"}
+      message={saving ? "Дождитесь ответа сервера." : "Изменения профиля ещё не сохранены."}
+      cancelLabel="Остаться" acceptLabel={saving ? "Дождаться" : "Уйти"} onCancel={() => blocker.reset()}
+      onAccept={() => saving ? blocker.reset() : blocker.proceed()} />}
+  </div>;
+}

@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.VITE_AI_ENABLED": JSON.stringify(clientEnv.VITE_AI_ENABLED ?? env.AI_ENABLED ?? "false"),
     },
     server: {
-      proxy: { "/api/v1": { target: "http://127.0.0.1:8000" } },
+      proxy: { "/api/v1": { target: process.env.GYMTRACKER_API_TARGET ?? "http://127.0.0.1:8000" } },
     },
   };
 });
