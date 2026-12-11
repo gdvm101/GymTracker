@@ -29,7 +29,7 @@ function ExistingProgram({ id, mode }) {
   if (result.status === "ready") return mode === "view"
     ? <ProgramView program={result.data} /> : <ProgramEditorForm program={result.data} />;
   return <div className="panel">
-    {result.error?.status === 404 ? <p role="alert">Программа не найдена.</p> : <ReadStatus result={result} />}
+    {result.error?.status === 404 ? <p role="alert">Запись не найдена.</p> : <ReadStatus result={result} />}
     <Link to="/app/programs">К программам</Link>
   </div>;
 }
@@ -43,6 +43,6 @@ export default function ProgramEditorPage({ mode }) {
     </div>
     {mode === "new" ? <ProgramEditorForm key="new" program={null} />
       : /^\d+$/.test(id) ? <ExistingProgram key={id + mode} id={id} mode={mode} />
-      : <div className="panel"><p role="alert">Программа не найдена.</p><Link to="/app/programs">К программам</Link></div>}
+      : <div className="panel"><p role="alert">Запись не найдена.</p><Link to="/app/programs">К программам</Link></div>}
   </>;
 }
