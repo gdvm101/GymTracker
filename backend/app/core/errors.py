@@ -114,6 +114,7 @@ def install_error_handlers(app: FastAPI) -> None:
         try:
             response = await call_next(request)
         except Exception as exc:
-            return error_response(request, exc)
+            response = error_response(request, exc)
         response.headers["X-Request-ID"] = request.state.request_id
+        response.headers.setdefault("Cache-Control", "no-store")
         return response

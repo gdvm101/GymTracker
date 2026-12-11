@@ -2,7 +2,7 @@ PYTHON ?= python3
 VENV := backend/.venv
 PY := $(abspath $(VENV)/bin/python)
 
-.PHONY: setup migrate seed backend frontend test test-unit test-integration test-ui build
+.PHONY: setup migrate seed backend frontend test test-unit test-integration test-ui test-browser build
 
 setup:
 	$(PYTHON) -m venv $(VENV)
@@ -32,6 +32,9 @@ test-integration:
 
 test-ui:
 	cd frontend && npm run test:unit
+
+test-browser:
+	cd backend && "$(PY)" -m pytest -q tests/browser
 
 build:
 	cd frontend && npm run build
