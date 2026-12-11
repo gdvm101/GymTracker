@@ -109,7 +109,7 @@ def test_record_history_and_private_details(site, screen):
 
 
 def test_validation_zero_set_and_discard(site, screen):
-    """AT-12 input and count, AT-28 keyboard and draft navigation."""
+    """AT-12 input, count and empty progress, AT-28 draft navigation."""
     page, _ = screen
     authenticate(page, site)
     page.goto(site + "/app/workouts/new")
@@ -144,6 +144,12 @@ def test_validation_zero_set_and_discard(site, screen):
     expect(set_rows(page).get_by_role("cell")).to_have_text(["1", "0", "0"])
     page.goto(site + "/app")
     expect(page.locator(".metric").filter(has=page.get_by_role("heading", name="Всего тренировок")).locator("strong")).to_have_text("1")
+    page.get_by_role("link", name="Открыть статистику").click()
+    expect(page.get_by_role("region", name="Всего тренировок").locator("strong")).to_have_text("1")
+    page.get_by_role("combobox", name="Упражнение").select_option(label="Жим гантелей")
+    expect(page.get_by_text("Для этого упражнения пока нет подходов с выполненными повторениями.")).to_be_visible()
+    expect(page.get_by_role("table")).to_have_count(0)
+    page.get_by_role("link", name="GymTracker, главная").click()
     page.get_by_role("link", name="Начать тренировку").click()
     page.get_by_label("Комментарий").fill("Черновик")
     page.get_by_role("link", name="Отмена").click()
