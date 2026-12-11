@@ -6,13 +6,11 @@ from typing import Annotated, Literal
 from email_validator import EmailNotValidError, validate_email
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.common import InputDTO, json_decimal
+
 
 def normalize_email(value: str) -> str:
     return value.strip().lower()
-
-
-class InputDTO(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
 
 
 class Credentials(InputDTO):
@@ -46,12 +44,6 @@ class LoginDTO(Credentials):
         if value:
             raise ValueError("Постоянный вход относится к расширению remember_me")
         return value
-
-
-def json_decimal(value: object) -> Decimal:
-    if type(value) not in (int, float, Decimal):
-        raise ValueError("Ожидается число")
-    return Decimal(str(value))
 
 
 Height = Annotated[Decimal, Field(gt=0, max_digits=5, decimal_places=1), BeforeValidator(json_decimal)]

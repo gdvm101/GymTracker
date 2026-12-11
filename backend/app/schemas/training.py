@@ -1,7 +1,10 @@
 from datetime import date
+from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError, WithJsonSchema, field_validator, model_validator
+
+from app.schemas.common import InputDTO, json_decimal
 
 
 class BaseListQuery(BaseModel):
@@ -101,6 +104,95 @@ class ProgramListItemDTO(BaseModel):
     id: int
     name: str
     exercise_count: int
+
+
+def calendar_date(value: object) -> date:
+    if type(value) is date:
+        return value
+    if isinstance(value, str) and len(value) == 10:
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() == value:
+            return parsed
+    raise ValueError("Укажите календарную дату в формате YYYY-MM-DD")
+
+
+def distinct_numbers(items, field: str):
+    seen = set()
+    for index, item in enumerate(items):
+        number = getattr(item, field)
+        if number in seen:
+            raise ValidationError.from_exception_data("Нумерация", [{
+                "type": "value_error", "loc": (index, field), "input": number,
+                "ctx": {"error": ValueError("Номер уже используется")},
+            }])
+        seen.add(number)
+    return items
+
+
+def workout_weight(value: object) -> Decimal:
+    number = json_decimal(value)
+    if number.is_finite():
+        _, digits, exponent = number.as_tuple()
+        if exponent < -2 and any(digits[exponent + 2:]):
+            raise ValueError("Допускается до двух знаков после запятой")
+    return number
+
+
+WorkoutWeight = Annotated[
+    Decimal, Field(ge=0, le=Decimal("99999.99"), max_digits=7, decimal_places=2), BeforeValidator(workout_weight),
+    WithJsonSchema({"type": "number", "minimum": 0, "maximum": 99999.99, "multipleOf": 0.01}, mode="validation"),
+]
+
+
+class SetInput(InputDTO):
+    set_number: PositiveCount
+    repetitions: RepCount
+    weight: WorkoutWeight
+
+
+class WorkoutExerciseInput(InputDTO):
+    exercise_id: RecordId
+    position: PositiveCount
+    sets: list[SetInput] = Field(min_length=1)
+
+    @field_validator("sets")
+    @classmethod
+    def unique_sets(cls, items):
+        return distinct_numbers(items, "set_number")
+
+
+class WorkoutCreateDTO(InputDTO):
+    date: Annotated[date, BeforeValidator(calendar_date)]
+    comment: Annotated[str, StringConstraints(pattern=r"^[^\x00]*$")] | None = None
+    exercises: list[WorkoutExerciseInput] = Field(min_length=1)
+
+    @field_validator("exercises")
+    @classmethod
+    def unique_positions(cls, items):
+        return distinct_numbers(items, "position")
+
+
+class WorkoutSetDTO(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    set_number: int
+    repetitions: int
+    weight: float
+
+
+class WorkoutExerciseDTO(BaseModel):
+    id: int
+    exercise_id: int
+    exercise_name: str
+    position: int
+    sets: list[WorkoutSetDTO]
+
+
+class WorkoutDTO(BaseModel):
+    id: int
+    date: date
+    comment: str | None
+    exercises: list[WorkoutExerciseDTO]
 
 
 class WorkoutListItemDTO(BaseModel):

@@ -6,7 +6,8 @@ from app.repositories.training import TrainingRepository
 from app.schemas.auth import AuthContext
 from app.schemas.training import (
     ExerciseListDTO, ProgramCreateDTO, ProgramDTO, ProgramExerciseDTO, ProgramExerciseInput,
-    ProgramExercisePatchDTO, ProgramListItemDTO, ProgramPatchDTO, WorkoutListDTO,
+    ProgramExercisePatchDTO, ProgramListItemDTO, ProgramPatchDTO, WorkoutCreateDTO, WorkoutDTO,
+    WorkoutExerciseDTO, WorkoutListDTO, WorkoutSetDTO,
 )
 
 
@@ -140,3 +141,28 @@ class TrainingService:
 
     def list_workouts(self, ctx: AuthContext) -> WorkoutListDTO:
         return WorkoutListDTO(items=self.repository.list_workouts(ctx.user_id))
+
+    def save_workout(self, ctx: AuthContext, dto: WorkoutCreateDTO) -> WorkoutDTO:
+        with self.repository.transaction():
+            available = self.repository.existing_exercises({item.exercise_id for item in dto.exercises})
+            for index, item in enumerate(dto.exercises):
+                if item.exercise_id not in available:
+                    raise DomainError("NOT_FOUND", field=f"exercises.{index}.exercise_id")
+            workout_id = self.repository.insert_workout(ctx.user_id, dto)
+            return self.get_workout(ctx, workout_id)
+
+    def get_workout(self, ctx: AuthContext, workout_id: int) -> WorkoutDTO:
+        rows = self.repository.get_workout(ctx.user_id, workout_id)
+        if not rows:
+            raise DomainError("NOT_FOUND")
+        workout = rows[0][0]
+        result = WorkoutDTO(id=workout.id, date=workout.date, comment=workout.comment, exercises=[])
+        for _, entry, name, work_set in rows:
+            if entry is None:
+                continue
+            if not result.exercises or result.exercises[-1].id != entry.id:
+                result.exercises.append(WorkoutExerciseDTO(id=entry.id, exercise_id=entry.exercise_id,
+                                                          exercise_name=name, position=entry.position, sets=[]))
+            if work_set is not None:
+                result.exercises[-1].sets.append(WorkoutSetDTO.model_validate(work_set))
+        return result
