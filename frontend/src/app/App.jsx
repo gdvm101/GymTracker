@@ -15,6 +15,7 @@ import ProgramEditorPage from "../pages/ProgramEditorPage.jsx";
 import WorkoutNewPage from "../pages/WorkoutNewPage.jsx";
 import WorkoutHistoryPage from "../pages/WorkoutHistoryPage.jsx";
 import WorkoutDetailsPage from "../pages/WorkoutDetailsPage.jsx";
+import StatisticsPage from "../pages/StatisticsPage.jsx";
 
 function MissingPage({ to }) {
   return <div className="panel missing"><h1>Страница не найдена</h1><Link to={to}>На главную</Link></div>;
@@ -43,6 +44,7 @@ const router = createBrowserRouter([{
         { path: "workouts/new", element: <WorkoutNewPage /> },
         { path: "workouts", element: <WorkoutHistoryPage /> },
         { path: "workouts/:id", element: <WorkoutDetailsPage /> },
+        { path: "stats", element: <StatisticsPage /> },
         { path: "*", element: <MissingPage to="/app" /> },
       ] },
     ] },

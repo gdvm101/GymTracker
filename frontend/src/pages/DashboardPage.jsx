@@ -60,6 +60,7 @@ export default function DashboardPage() {
           <div className="quick-links">
             <Link className="button" to="/app/workouts/new">Начать тренировку</Link>
             <Link to="/app/programs/new">Создать программу</Link>
+            <Link to="/app/stats">Открыть статистику</Link>
             <Link to="/app/programs">Мои программы</Link>
             <Link to="/app/profile">Открыть профиль</Link>
           </div>
