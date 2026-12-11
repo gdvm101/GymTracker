@@ -78,6 +78,7 @@ export default function AppLayout() {
         <NavLink to="/app/programs" onClick={() => setMenuOpen(false)}>Программы</NavLink>
         <NavLink end to="/app/workouts/new" onClick={() => setMenuOpen(false)}>Тренировка</NavLink>
         <NavLink end={Boolean(creatingWorkout)} to="/app/workouts" onClick={() => setMenuOpen(false)}>История</NavLink>
+        <NavLink to="/app/stats" onClick={() => setMenuOpen(false)}>Статистика</NavLink>
       </nav>
       <main className="workspace">
         {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}

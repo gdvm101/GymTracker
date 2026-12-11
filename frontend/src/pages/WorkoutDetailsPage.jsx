@@ -3,9 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { getWorkout } from "../api/workoutsApi.js";
 import useApiRead from "../api/useApiRead.js";
 import { formatCalendarDate } from "../app/calendar.js";
+import { formatWeight } from "../app/weight.js";
 import ReadStatus from "../components/ReadStatus.jsx";
-
-const kilograms = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
 function WorkoutDetails({ id }) {
   const load = useCallback(signal => getWorkout(id, signal), [id]);
@@ -27,7 +26,7 @@ function WorkoutDetails({ id }) {
         <table aria-label={"Подходы — " + entry.exercise_name}>
           <thead><tr><th>Подход</th><th>Повторения</th><th>Вес, кг</th></tr></thead>
           <tbody>{entry.sets.map(row => <tr key={row.id}>
-            <td>{row.set_number}</td><td>{row.repetitions}</td><td>{kilograms.format(row.weight)}</td>
+            <td>{row.set_number}</td><td>{row.repetitions}</td><td>{formatWeight(row.weight)}</td>
           </tr>)}</tbody>
         </table>
       </div> : <p className="empty">Подходы не записаны.</p>}
