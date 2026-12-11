@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import FormField from "./FormField.jsx";
 
@@ -11,6 +11,13 @@ export default function AccountForm({ registration, initialEmail = "", notice, o
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const form = useRef(null);
+  const fieldToFocus = useRef(null);
+
+  useLayoutEffect(() => {
+    if (busy || !fieldToFocus.current) return;
+    form.current?.elements.namedItem(fieldToFocus.current)?.focus();
+    fieldToFocus.current = null;
+  }, [busy, errors]);
 
   function edit(field, setter, value) {
     setter(value);
@@ -18,8 +25,8 @@ export default function AccountForm({ registration, initialEmail = "", notice, o
     setProblem("");
   }
   function showErrors(next) {
+    fieldToFocus.current = Object.keys(next)[0];
     setErrors(next);
-    form.current?.elements.namedItem(Object.keys(next)[0])?.focus();
   }
   async function submit(event) {
     event.preventDefault();

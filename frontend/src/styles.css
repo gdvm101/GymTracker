@@ -173,6 +173,7 @@ tr[data-selected=true] { background: #ecf4e7; }
 .plan-row:last-child { border-bottom: 1px solid var(--line); }
 .plan-row .field { align-self: start; margin: 0; }
 .plan-row .field label { font-size: .83rem; color: var(--muted); }
+.program-view h2 { overflow-wrap: anywhere; }
 .plan-exercise { display: flex; gap: 10px; align-items: baseline; overflow-wrap: anywhere; }
 .entry-number { color: #476b51; font-variant-numeric: tabular-nums; font-size: .85rem; }
 .row-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
