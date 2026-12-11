@@ -54,10 +54,12 @@ export default function DashboardPage() {
               <td>{formatDate(row.date)}</td><td>{row.comment || "—"}</td><td>{row.exercise_count}</td>
             </tr>)}</tbody>
           </table></div> : <p className="empty">Здесь появятся ваши сохранённые занятия.</p>}
+          <Link className="history-link" to="/app/workouts">Открыть историю</Link>
         </section>
         <section className="panel quick"><h2>Быстрые действия</h2>
           <div className="quick-links">
-            <Link className="button" to="/app/programs/new">Создать программу</Link>
+            <Link className="button" to="/app/workouts/new">Начать тренировку</Link>
+            <Link to="/app/programs/new">Создать программу</Link>
             <Link to="/app/programs">Мои программы</Link>
             <Link to="/app/profile">Открыть профиль</Link>
           </div>

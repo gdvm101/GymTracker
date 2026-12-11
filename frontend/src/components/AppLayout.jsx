@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, useBlocker, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useBlocker, useLocation, useMatch } from "react-router-dom";
 import { useSession } from "../app/SessionProvider.jsx";
 import Brand from "./Brand.jsx";
 import ConfirmDialog from "./ConfirmDialog.jsx";
@@ -7,6 +7,7 @@ import ConfirmDialog from "./ConfirmDialog.jsx";
 export default function AppLayout() {
   const { user, signOut } = useSession();
   const { pathname } = useLocation();
+  const creatingWorkout = useMatch("/app/workouts/new");
   const [menuOpen, setMenuOpen] = useState(false);
   const [dirty, showDirty] = useState(false);
   const [saving, showSaving] = useState(false);
@@ -75,6 +76,8 @@ export default function AppLayout() {
         <NavLink to="/app/profile" onClick={() => setMenuOpen(false)}>Профиль</NavLink>
         <NavLink to="/app/exercises" onClick={() => setMenuOpen(false)}>Упражнения</NavLink>
         <NavLink to="/app/programs" onClick={() => setMenuOpen(false)}>Программы</NavLink>
+        <NavLink end to="/app/workouts/new" onClick={() => setMenuOpen(false)}>Тренировка</NavLink>
+        <NavLink end={Boolean(creatingWorkout)} to="/app/workouts" onClick={() => setMenuOpen(false)}>История</NavLink>
       </nav>
       <main className="workspace">
         {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}
