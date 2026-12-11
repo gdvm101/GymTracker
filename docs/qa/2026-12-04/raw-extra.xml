@@ -1,0 +1,178 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="8" time="29.824" timestamp="2026-12-04T10:55:27.943313+03:00"><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-wide]" time="3.382"><failure message="AssertionError: scrollWidth=2478, clientWidth=1280, viewport=1280&#10;assert 2478 &lt;= 1280">site = 'http://127.0.0.1:59795'
+screen = (&lt;Page url='http://127.0.0.1:59795/app/programs/1'&gt;, 1280)
+
+    def test_gt001_program_title_fits_viewport(site, screen):
+        """H-QA-01. Открытая программа с допустимым названием помещается в окно."""
+        page, width = screen
+        headers = authenticate(page, site)
+        title = "Ж" * 120
+        response = page.context.request.post(site + "/api/v1/programs", headers=headers,
+                                             data={"name": title, "exercises": []})
+        assert response.status == 201
+        page.goto(f"{site}/app/programs/{response.json()['id']}")
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        document_width = page.evaluate("document.documentElement.scrollWidth")
+        viewport = page.evaluate("document.documentElement.clientWidth")
+&gt;       assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E       AssertionError: scrollWidth=2478, clientWidth=1280, viewport=1280
+E       assert 2478 &lt;= 1280
+
+tests/browser/test_ui_regressions.py:19: AssertionError</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-mobile]" time="2.762"><failure message="AssertionError: scrollWidth=2218, clientWidth=390, viewport=390&#10;assert 2218 &lt;= 390">site = 'http://127.0.0.1:52225'
+screen = (&lt;Page url='http://127.0.0.1:52225/app/programs/1'&gt;, 390)
+
+    def test_gt001_program_title_fits_viewport(site, screen):
+        """H-QA-01. Открытая программа с допустимым названием помещается в окно."""
+        page, width = screen
+        headers = authenticate(page, site)
+        title = "Ж" * 120
+        response = page.context.request.post(site + "/api/v1/programs", headers=headers,
+                                             data={"name": title, "exercises": []})
+        assert response.status == 201
+        page.goto(f"{site}/app/programs/{response.json()['id']}")
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        document_width = page.evaluate("document.documentElement.scrollWidth")
+        viewport = page.evaluate("document.documentElement.clientWidth")
+&gt;       assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E       AssertionError: scrollWidth=2218, clientWidth=390, viewport=390
+E       assert 2218 &lt;= 390
+
+tests/browser/test_ui_regressions.py:19: AssertionError</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-wide]" time="5.254"><failure message="AssertionError: scrollWidth=2725, clientWidth=1280, viewport=1280&#10;assert 2725 &lt;= 1280">site = 'http://127.0.0.1:43123'
+screen = (&lt;Page url='http://127.0.0.1:43123/app/programs/1'&gt;, 1280)
+
+    def test_gt001_program_title_fits_viewport(site, screen):
+        """H-QA-01. Открытая программа с допустимым названием помещается в окно."""
+        page, width = screen
+        headers = authenticate(page, site)
+        title = "Ж" * 120
+        response = page.context.request.post(site + "/api/v1/programs", headers=headers,
+                                             data={"name": title, "exercises": []})
+        assert response.status == 201
+        page.goto(f"{site}/app/programs/{response.json()['id']}")
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        document_width = page.evaluate("document.documentElement.scrollWidth")
+        viewport = page.evaluate("document.documentElement.clientWidth")
+&gt;       assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E       AssertionError: scrollWidth=2725, clientWidth=1280, viewport=1280
+E       assert 2725 &lt;= 1280
+
+tests/browser/test_ui_regressions.py:19: AssertionError</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-mobile]" time="5.035"><failure message="AssertionError: scrollWidth=2465, clientWidth=390, viewport=390&#10;assert 2465 &lt;= 390">site = 'http://127.0.0.1:42961'
+screen = (&lt;Page url='http://127.0.0.1:42961/app/programs/1'&gt;, 390)
+
+    def test_gt001_program_title_fits_viewport(site, screen):
+        """H-QA-01. Открытая программа с допустимым названием помещается в окно."""
+        page, width = screen
+        headers = authenticate(page, site)
+        title = "Ж" * 120
+        response = page.context.request.post(site + "/api/v1/programs", headers=headers,
+                                             data={"name": title, "exercises": []})
+        assert response.status == 201
+        page.goto(f"{site}/app/programs/{response.json()['id']}")
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        document_width = page.evaluate("document.documentElement.scrollWidth")
+        viewport = page.evaluate("document.documentElement.clientWidth")
+&gt;       assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E       AssertionError: scrollWidth=2465, clientWidth=390, viewport=390
+E       assert 2465 &lt;= 390
+
+tests/browser/test_ui_regressions.py:19: AssertionError</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-wide]" time="2.724"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">site = 'http://127.0.0.1:46995'
+screen = (&lt;Page url='http://127.0.0.1:46995/login'&gt;, 1280)
+
+    def test_gt002_login_error_focus(site, screen):
+        """H-QA-02. Ошибочный пароль можно исправить сразу с клавиатуры."""
+        page, _ = screen
+        email = "keyboard@example.test"
+        created = page.context.request.post(site + "/api/v1/auth/register", headers={"Origin": site},
+                                            data={"email": email, "password": "CorrectExample"})
+        assert created.status == 201
+        page.goto(site + "/login")
+        page.get_by_label("Электронная почта").fill(email)
+        password = page.get_by_label("Пароль", exact=True)
+        password.fill("WrongExample")
+        password.press("Enter")
+        expect(page.get_by_role("alert")).to_contain_text("Неверный e-mail или пароль")
+        expect(password).to_be_enabled()
+        active = page.evaluate("document.activeElement.name || document.activeElement.tagName")
+&gt;       assert active == 'password', f"activeElement={active}; expected=password"
+E       AssertionError: activeElement=BODY; expected=password
+E       assert 'BODY' == 'password'
+E         
+E         - password
+E         + BODY
+
+tests/browser/test_ui_regressions.py:37: AssertionError</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-mobile]" time="2.257"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">site = 'http://127.0.0.1:50725'
+screen = (&lt;Page url='http://127.0.0.1:50725/login'&gt;, 390)
+
+    def test_gt002_login_error_focus(site, screen):
+        """H-QA-02. Ошибочный пароль можно исправить сразу с клавиатуры."""
+        page, _ = screen
+        email = "keyboard@example.test"
+        created = page.context.request.post(site + "/api/v1/auth/register", headers={"Origin": site},
+                                            data={"email": email, "password": "CorrectExample"})
+        assert created.status == 201
+        page.goto(site + "/login")
+        page.get_by_label("Электронная почта").fill(email)
+        password = page.get_by_label("Пароль", exact=True)
+        password.fill("WrongExample")
+        password.press("Enter")
+        expect(page.get_by_role("alert")).to_contain_text("Неверный e-mail или пароль")
+        expect(password).to_be_enabled()
+        active = page.evaluate("document.activeElement.name || document.activeElement.tagName")
+&gt;       assert active == 'password', f"activeElement={active}; expected=password"
+E       AssertionError: activeElement=BODY; expected=password
+E       assert 'BODY' == 'password'
+E         
+E         - password
+E         + BODY
+
+tests/browser/test_ui_regressions.py:37: AssertionError</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-wide]" time="4.184"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">site = 'http://127.0.0.1:39667'
+screen = (&lt;Page url='http://127.0.0.1:39667/login'&gt;, 1280)
+
+    def test_gt002_login_error_focus(site, screen):
+        """H-QA-02. Ошибочный пароль можно исправить сразу с клавиатуры."""
+        page, _ = screen
+        email = "keyboard@example.test"
+        created = page.context.request.post(site + "/api/v1/auth/register", headers={"Origin": site},
+                                            data={"email": email, "password": "CorrectExample"})
+        assert created.status == 201
+        page.goto(site + "/login")
+        page.get_by_label("Электронная почта").fill(email)
+        password = page.get_by_label("Пароль", exact=True)
+        password.fill("WrongExample")
+        password.press("Enter")
+        expect(page.get_by_role("alert")).to_contain_text("Неверный e-mail или пароль")
+        expect(password).to_be_enabled()
+        active = page.evaluate("document.activeElement.name || document.activeElement.tagName")
+&gt;       assert active == 'password', f"activeElement={active}; expected=password"
+E       AssertionError: activeElement=BODY; expected=password
+E       assert 'BODY' == 'password'
+E         
+E         - password
+E         + BODY
+
+tests/browser/test_ui_regressions.py:37: AssertionError</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-mobile]" time="4.094"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">site = 'http://127.0.0.1:42465'
+screen = (&lt;Page url='http://127.0.0.1:42465/login'&gt;, 390)
+
+    def test_gt002_login_error_focus(site, screen):
+        """H-QA-02. Ошибочный пароль можно исправить сразу с клавиатуры."""
+        page, _ = screen
+        email = "keyboard@example.test"
+        created = page.context.request.post(site + "/api/v1/auth/register", headers={"Origin": site},
+                                            data={"email": email, "password": "CorrectExample"})
+        assert created.status == 201
+        page.goto(site + "/login")
+        page.get_by_label("Электронная почта").fill(email)
+        password = page.get_by_label("Пароль", exact=True)
+        password.fill("WrongExample")
+        password.press("Enter")
+        expect(page.get_by_role("alert")).to_contain_text("Неверный e-mail или пароль")
+        expect(password).to_be_enabled()
+        active = page.evaluate("document.activeElement.name || document.activeElement.tagName")
+&gt;       assert active == 'password', f"activeElement={active}; expected=password"
+E       AssertionError: activeElement=BODY; expected=password
+E       assert 'BODY' == 'password'
+E         
+E         - password
+E         + BODY
+
+tests/browser/test_ui_regressions.py:37: AssertionError</failure></testcase></testsuite></testsuites>
