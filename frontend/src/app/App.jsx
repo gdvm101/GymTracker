@@ -9,6 +9,9 @@ import RegistrationPage from "../pages/RegistrationPage.jsx";
 import DashboardPage from "../pages/DashboardPage.jsx";
 import ProfilePage from "../pages/ProfilePage.jsx";
 import StatusPage from "../pages/StatusPage.jsx";
+import ExercisesPage from "../pages/ExercisesPage.jsx";
+import ProgramsPage from "../pages/ProgramsPage.jsx";
+import ProgramEditorPage from "../pages/ProgramEditorPage.jsx";
 
 function MissingPage({ to }) {
   return <div className="panel missing"><h1>Страница не найдена</h1><Link to={to}>На главную</Link></div>;
@@ -29,6 +32,11 @@ const router = createBrowserRouter([{
       { element: <AppLayout />, children: [
         { index: true, element: <DashboardPage /> },
         { path: "profile", element: <ProfilePage /> },
+        { path: "exercises", element: <ExercisesPage /> },
+        { path: "programs", element: <ProgramsPage /> },
+        { path: "programs/new", element: <ProgramEditorPage mode="new" /> },
+        { path: "programs/:id", element: <ProgramEditorPage mode="view" /> },
+        { path: "programs/:id/edit", element: <ProgramEditorPage mode="edit" /> },
         { path: "*", element: <MissingPage to="/app" /> },
       ] },
     ] },

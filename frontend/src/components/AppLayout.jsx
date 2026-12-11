@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useBlocker, useLocation } from "react-router-dom";
 import { useSession } from "../app/SessionProvider.jsx";
 import Brand from "./Brand.jsx";
@@ -8,14 +8,17 @@ export default function AppLayout() {
   const { user, signOut } = useSession();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [dirty, showDirty] = useState(false);
+  const [saving, showSaving] = useState(false);
+  const edit = useRef({ dirty: false, saving: false });
+  const setDirty = useCallback(value => { edit.current.dirty = value; showDirty(value); }, []);
+  const setSaving = useCallback(value => { edit.current.saving = value; showSaving(value); }, []);
   const [logoutDialog, setLogoutDialog] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const menuButton = useRef(null);
   const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-    (dirty || saving) && currentLocation.pathname !== nextLocation.pathname);
+    (edit.current.dirty || edit.current.saving) && currentLocation.pathname !== nextLocation.pathname);
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
   useEffect(() => {
@@ -70,17 +73,19 @@ export default function AppLayout() {
       <nav id="personal-nav" className={"side-nav " + (menuOpen ? "open" : "")} aria-label="Личный кабинет">
         <NavLink end to="/app" onClick={() => setMenuOpen(false)}>Главная</NavLink>
         <NavLink to="/app/profile" onClick={() => setMenuOpen(false)}>Профиль</NavLink>
+        <NavLink to="/app/exercises" onClick={() => setMenuOpen(false)}>Упражнения</NavLink>
+        <NavLink to="/app/programs" onClick={() => setMenuOpen(false)}>Программы</NavLink>
       </nav>
       <main className="workspace">
         {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}
         <Outlet context={{ setDirty, setSaving }} />
       </main>
     </div>
-    {logoutDialog && <ConfirmDialog title="Уйти без сохранения?" message="Изменения профиля будут потеряны при выходе."
+    {logoutDialog && <ConfirmDialog title="Уйти без сохранения?" message="При выходе вы потеряете несохранённые изменения."
       cancelLabel="Остаться" acceptLabel="Уйти" onCancel={() => setLogoutDialog(false)} onAccept={logout} />}
     {blocker.state === "blocked" && <ConfirmDialog
       title={saving ? "Идёт сохранение" : "Уйти без сохранения?"}
-      message={saving ? "Дождитесь ответа сервера." : "Изменения профиля ещё не сохранены."}
+      message={saving ? "Дождитесь ответа сервера." : "У вас есть несохранённые изменения."}
       cancelLabel="Остаться" acceptLabel={saving ? "Дождаться" : "Уйти"} onCancel={() => blocker.reset()}
       onAccept={() => saving ? blocker.reset() : blocker.proceed()} />}
   </div>;
