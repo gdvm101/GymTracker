@@ -1,6 +1,7 @@
+from contextlib import contextmanager
 from datetime import date
 
-from sqlalchemy import distinct, func, select
+from sqlalchemy import distinct, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -18,11 +19,74 @@ class TrainingRepository:
                      .returning(Exercise.id))
         return list(self.db.scalars(statement))
 
+    def list_exercises(self):
+        return self.db.scalars(select(Exercise).order_by(Exercise.name, Exercise.id)).all()
+
+    def existing_exercises(self, ids: set[int]) -> set[int]:
+        if not ids:
+            return set()
+        return set(self.db.scalars(select(Exercise.id).where(Exercise.id.in_(ids))))
+
     def list_programs(self, user_id: int):
         statement = (select(Program.id, Program.name, func.count(ProgramExercise.id).label("exercise_count"))
                      .outerjoin(ProgramExercise).where(Program.user_id == user_id)
                      .group_by(Program.id).order_by(Program.id.desc()))
         return self.db.execute(statement).mappings().all()
+
+    def get_program(self, user_id: int, program_id: int):
+        statement = (select(Program, ProgramExercise, Exercise.name).select_from(Program)
+                     .outerjoin(ProgramExercise, ProgramExercise.program_id == Program.id)
+                     .outerjoin(Exercise, Exercise.id == ProgramExercise.exercise_id)
+                     .where(Program.user_id == user_id, Program.id == program_id)
+                     .order_by(ProgramExercise.position))
+        return self.db.execute(statement).all()
+
+    def flush(self):
+        self.db.flush()
+
+    def lock_program(self, user_id: int, program_id: int):
+        return self.db.scalar(select(Program).where(Program.id == program_id, Program.user_id == user_id)
+                              .with_for_update())
+
+    @contextmanager
+    def transaction(self):
+        # Session validation has already opened this request's transaction.
+        try:
+            yield
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def insert_program(self, user_id: int, name: str) -> Program:
+        program = Program(user_id=user_id, name=name)
+        self.db.add(program)
+        self.db.flush()
+        return program
+
+    def defer_program_positions(self):
+        self.db.execute(text("SET CONSTRAINTS uq_program_position DEFERRED"))
+
+    def add_program_exercise(self, program_id: int, values: dict):
+        self.db.add(ProgramExercise(program_id=program_id, **values))
+
+    def get_program_exercise(self, program_id: int, entry_id: int):
+        return self.db.scalar(select(ProgramExercise).where(
+            ProgramExercise.program_id == program_id, ProgramExercise.id == entry_id))
+
+    def position_is_taken(self, program_id: int, position: int, except_entry: int | None = None) -> bool:
+        statement = select(ProgramExercise.id).where(ProgramExercise.program_id == program_id,
+                                                     ProgramExercise.position == position)
+        if except_entry is not None:
+            statement = statement.where(ProgramExercise.id != except_entry)
+        return self.db.scalar(statement) is not None
+
+    def update_program_exercise(self, entry: ProgramExercise, values: dict):
+        for field, value in values.items():
+            setattr(entry, field, value)
+
+    def remove_program_exercise(self, entry: ProgramExercise):
+        self.db.delete(entry)
 
     def list_workouts(self, user_id: int):
         statement = (select(Workout.id, Workout.date, Workout.comment,
