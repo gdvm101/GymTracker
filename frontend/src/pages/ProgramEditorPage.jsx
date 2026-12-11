@@ -6,7 +6,7 @@ import ProgramEditorForm from "../components/ProgramEditorForm.jsx";
 import ReadStatus from "../components/ReadStatus.jsx";
 
 function ProgramView({ program }) {
-  return <section className="panel">
+  return <section className="panel program-view">
     <h2>{program.name}</h2>
     {program.exercises.length ? <div className="table-wrap">
       <table className="plan-view" aria-label="Упражнения программы">
