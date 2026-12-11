@@ -55,9 +55,12 @@ export default function DashboardPage() {
             </tr>)}</tbody>
           </table></div> : <p className="empty">Здесь появятся ваши сохранённые занятия.</p>}
         </section>
-        <section className="panel quick"><h2>Мой профиль</h2>
-          <p>Имя, рост, масса тела и цель тренировок.</p>
-          <Link className="button secondary" to="/app/profile">Открыть профиль</Link>
+        <section className="panel quick"><h2>Быстрые действия</h2>
+          <div className="quick-links">
+            <Link className="button" to="/app/programs/new">Создать программу</Link>
+            <Link to="/app/programs">Мои программы</Link>
+            <Link to="/app/profile">Открыть профиль</Link>
+          </div>
         </section>
       </div>
     </>}

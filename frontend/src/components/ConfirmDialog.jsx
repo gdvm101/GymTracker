@@ -1,12 +1,7 @@
-import { useEffect, useRef } from "react";
+import useModalDialog from "./useModalDialog.js";
 
 export default function ConfirmDialog({ title, message, cancelLabel, acceptLabel, onCancel, onAccept }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  const ref = useModalDialog();
   return <dialog ref={ref} aria-labelledby="confirm-title"
     onCancel={event => { event.preventDefault(); onCancel(); }}>
     <h2 id="confirm-title">{title}</h2>
