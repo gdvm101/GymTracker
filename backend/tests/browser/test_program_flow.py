@@ -1,15 +1,7 @@
 import pytest
 from playwright.sync_api import expect
 
-
-def authenticate(page, site):
-    api = page.context.request
-    account = {"email": "athlete@example.test", "password": "ProgramExample"}
-    origin = {"Origin": site}
-    assert api.post(site + "/api/v1/auth/register", data=account, headers=origin).status == 201
-    login = api.post(site + "/api/v1/auth/login", data=account, headers=origin)
-    assert login.status == 200
-    return {**origin, "X-CSRF-Token": login.headers["x-csrf-token"]}
+from tests.browser.helpers import authenticate
 
 
 def pick(page, exercise):
@@ -21,13 +13,20 @@ def pick(page, exercise):
 
 
 def test_catalog_create_edit_view_and_cancel(site, screen):
-    """AT-06, the editor steps of AT-08, AT-09 and direct navigation of AT-28."""
+    """AT-06, AT-08, AT-09 and direct navigation of AT-28."""
     page, width = screen
     faults, writes = [], []
     page.on("pageerror", lambda err: faults.append(str(err)))
     page.on("request", lambda req: writes.append(req.method) if "/api/v1/programs" in req.url
             and req.method in ("POST", "PATCH", "DELETE") else None)
-    authenticate(page, site)
+    headers = authenticate(page, site)
+    workout = page.context.request.post(site + "/api/v1/workouts", headers=headers, data={
+        "date": "2026-10-09", "comment": "Вечерняя", "exercises": [{"exercise_id": 10, "position": 1, "sets": [
+            {"set_number": number, "repetitions": reps, "weight": weight}
+            for number, (reps, weight) in enumerate([(10, 30), (8, 30), (6, 32)], 1)
+        ]}],
+    })
+    assert workout.status == 201
     page.goto(site + "/app")
     nav = page.get_by_role("navigation", name="Личный кабинет")
     if width < 768:
@@ -81,6 +80,20 @@ def test_catalog_create_edit_view_and_cancel(site, screen):
     expect(table.locator("tbody tr").nth(0)).to_have_text("1Жим гантелей38")
     expect(table.locator("tbody tr").nth(1)).to_have_text("2Тяга верхнего блока212")
     assert writes == ["POST", "PATCH", "PATCH"]
+    if width < 768:
+        page.get_by_role("button", name="Меню").click()
+    nav.get_by_role("link", name="История").click()
+    options = page.get_by_role("radio")
+    expect(options).to_have_count(1)
+    page.get_by_role("radio", name="Тренировка 09.10.2026, Вечерняя").check()
+    page.get_by_role("button", name="Открыть тренировку").click()
+    actual = page.get_by_role("table", name="Подходы — Жим гантелей")
+    expect(actual.locator("tbody tr")).to_have_count(3)
+    assert [row.get_by_role("cell").all_text_contents() for row in actual.locator("tbody tr").all()] == [
+        ["1", "10", "30"], ["2", "8", "30"], ["3", "6", "32"]]
+    page.go_back()
+    expect(page.get_by_role("heading", name="История тренировок")).to_be_visible()
+    page.go_back()
     page.get_by_role("link", name="Изменить", exact=True).click()
     sets = page.get_by_role("textbox", name="Подходы, строка 1")
     for invalid in ["0", "1,5"]:
