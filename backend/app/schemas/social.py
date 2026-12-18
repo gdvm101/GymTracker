@@ -5,6 +5,10 @@ from pydantic import AwareDatetime, BaseModel, NonNegativeInt, StringConstraints
 from app.schemas.common import InputDTO, RecordId
 
 
+class AccountStatusDTO(InputDTO):
+    is_blocked: bool
+
+
 class AchievementDTO(BaseModel):
     code: str
     title: str

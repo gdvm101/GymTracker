@@ -272,7 +272,7 @@ tr[data-selected=true] { background: #ecf4e7; }
 .stats-progress > p { margin: 8px 0 20px; }
 .stats-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .stats-choice { flex: 1 1 12rem; margin: 0; }
-.stats-choice select, .chart-period select, .privacy-settings select { width: 100%; padding: 11px 12px; font: inherit; color: var(--ink); background: #fff; border: 1px solid #aab9ad; border-radius: 8px; }
+.stats-choice select, .chart-period select, .privacy-settings select, .exercise-editor select { width: 100%; padding: 11px 12px; font: inherit; color: var(--ink); background: #fff; border: 1px solid #aab9ad; border-radius: 8px; }
 .chart-toggle { min-height: 48px; }
 .chart-toggle[aria-expanded=true] { background: #e0ecd4; border-color: #94b398; }
 .stats-controls:empty { margin: 0; }
@@ -323,4 +323,53 @@ tr[data-selected=true] { background: #ecf4e7; }
   .stats-controls:has([aria-controls="training-volume"]) button { flex: 1 1 auto; }
   .chart-period > .field { max-width: none; }
   .chart-dates { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Administration */
+.private-grid:has(a[href="/app/admin"]) { grid-template-columns: 170px minmax(0, 1fr); }
+.accounts-header { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.accounts-table { margin-top: 20px; }
+.admin-table :is(th,td) { padding: 14px 8px; }
+.admin-table thead th { background: #f3f6f1; }
+.admin-table tbody th { color: var(--ink); }
+.admin-table tr > :last-child { text-align: right; }
+.admin-table tbody tr:last-child > * { border-bottom: 0; }
+.admin-detail { display: block; font-size: .83rem; color: var(--muted); font-weight: 400; margin-top: 5px; }
+.account-status { display: inline-flex; gap: 8px; align-items: center; color: #296341; font-weight: 550; }
+.account-status::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: #338957; }
+.account-status.blocked { color: #8c362d; }
+.account-status.blocked::before { background: #b74938; }
+.admin-users :is(bdi,.notice), .admin-exercises .notice { overflow-wrap: anywhere; }
+.admin-table button { font-size: .88rem; padding: 10px 14px; white-space: nowrap; }
+.admin-exercises { margin-bottom: 18px; }
+.catalogue-actions { display: flex; align-items: stretch; gap: 12px; margin-top: 18px; }
+.catalogue-actions input { min-width: 0; }
+.catalogue-actions button { flex-shrink: 0; }
+.admin-catalogue-scroll { max-height: min(54vh, 32rem); }
+.admin-catalogue thead th { position: sticky; top: 0; }
+.admin-catalogue th:first-child { width: 30%; }
+.admin-catalogue .exercise-description { white-space: pre-wrap; }
+.exercise-editor { width: min(510px, 94vw); max-height: 92dvh; }
+.exercise-editor h2 { margin-bottom: 23px; }
+.exercise-editor select[aria-invalid=true] { border-color: #a53635; }
+@media (max-width: 860px) {
+  .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-table tbody tr { display: grid; gap: 12px; border-top: 1px solid var(--line); padding: 18px 0; }
+  .admin-table tbody tr:last-child { padding-bottom: 0; }
+  .admin-table tbody tr > :last-child { text-align: left; }
+  .admin-table tbody :is(th,td) { border: 0; padding: 0; }
+  .accounts-table button { width: 100%; }
+  .admin-catalogue tbody tr { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+  .admin-catalogue th:first-child { width: auto; }
+  .admin-catalogue .exercise-description { grid-column: 1 / -1; grid-row: 2; }
+  .admin-catalogue-scroll { padding-right: 5px; }
+}
+@media (max-width: 550px) {
+  .catalogue-actions { flex-direction: column; }
+  .exercise-editor { padding: 20px; }
+  .exercise-editor .button-row button { flex: 1; padding-inline: 10px; }
+}
+@media (max-width: 430px) {
+  .admin-title h1 { font-size: min(1.8rem, 7.6vw); }
+  .accounts-header button { width: 100%; }
 }

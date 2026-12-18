@@ -3,8 +3,10 @@ from decimal import Decimal
 
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app.core.errors import DomainError
 from app.db.models import AuthSession, BodyWeightMeasurement, Profile, User, UserSettings
 from app.db.models_social import FriendLink
 from app.schemas.auth import BodyWeightInputDTO
@@ -15,13 +17,20 @@ class UsersRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def find_user_by_email(self, email: str) -> User | None:
-        return self.db.scalar(select(User).where(User.email == email))
+    def find_user_by_email(self, email: str, *, lock: bool = False) -> User | None:
+        statement = select(User).where(User.email == email)
+        if lock:
+            statement = statement.with_for_update().execution_options(populate_existing=True)
+        return self.db.scalar(statement)
 
     def lock_user(self, user_id: int) -> User | None:
         statement = (select(User).where(User.id == user_id).with_for_update()
                      .execution_options(populate_existing=True))
         return self.db.scalar(statement)
+
+    def list_users(self):
+        statement = select(User.id, User.email, User.role, User.is_blocked).order_by(User.id)
+        return self.db.execute(statement).mappings().all()
 
     def search_public_users(self, user_id: int, q: str):
         outgoing = select(FriendLink.id).where(
@@ -64,6 +73,21 @@ class UsersRepository:
     def revoke_session(self, session_id: int, now: datetime) -> None:
         self.db.execute(update(AuthSession).where(AuthSession.id == session_id, AuthSession.revoked_at.is_(None))
                         .values(revoked_at=now))
+
+    def revoke_user_sessions(self, user_id: int) -> None:
+        # The caller holds User, as does login. Ordinary writes lock their session first.
+        # NOWAIT avoids a lock cycle when such a write also needs the user row.
+        now = func.statement_timestamp()
+        active = (select(AuthSession.id)
+                  .where(AuthSession.user_id == user_id, AuthSession.revoked_at.is_(None),
+                         AuthSession.expires_at > now)
+                  .with_for_update(nowait=True))
+        try:
+            self.db.execute(update(AuthSession).where(AuthSession.id.in_(active)).values(revoked_at=now))
+        except OperationalError as exc:
+            if getattr(exc.orig, "sqlstate", None) == "55P03":
+                raise DomainError("CONFLICT") from exc
+            raise
 
     @classmethod
     def current_weight_column(cls, user_id: int, *, weight_history: bool):

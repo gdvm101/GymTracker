@@ -2,7 +2,7 @@ PYTHON ?= python3
 VENV := backend/.venv
 PY := $(abspath $(VENV)/bin/python)
 
-.PHONY: setup migrate seed backend frontend test test-unit test-integration test-ui test-browser build
+.PHONY: setup migrate seed admin backend frontend test test-unit test-integration test-ui test-browser build
 
 setup:
 	$(PYTHON) -m venv $(VENV)
@@ -15,6 +15,9 @@ migrate:
 
 seed:
 	cd backend && "$(PY)" -m app.tools.seed_exercises
+
+admin:
+	cd backend && "$(PY)" -m app.tools.grant_admin
 
 backend:
 	cd backend && "$(PY)" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
