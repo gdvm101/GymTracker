@@ -190,6 +190,14 @@ dialog p { line-height: 1.5; color: var(--muted); }
 
 .page-heading, .entry-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .list-actions, .quick-links { margin-top: 20px; }
+.program-notice { overflow-wrap: anywhere; }
+.program-hint { margin: 14px 0 0; font-size: .9rem; }
+button.delete-program { color: #962e2e; border-color: #d7aaaa; }
+button.delete-program:hover:enabled { color: #822323; background: #fff3f3; }
+@media (max-width: 460px) {
+  .list-actions:has(.delete-program) { gap: 8px; }
+  .list-actions:has(.delete-program) > button { flex: 1; padding-inline: 8px; }
+}
 .quick-links { display: grid; justify-items: start; gap: 14px; }
 .catalogue-table th:first-child { width: 30%; }
 .catalogue-table th:last-child { width: 19%; }
@@ -201,6 +209,37 @@ tr[data-selected=true] { background: #ecf4e7; }
 .exercise-description, .load-type { color: var(--muted); line-height: 1.5; }
 .load-type { font-weight: 570; }
 .exercise-picker { width: min(780px, 94vw); max-height: 88vh; overflow: auto; }
+.exercise-search { margin-top: 18px; max-width: 32rem; position: relative; }
+.exercise-search input { padding-right: 46px; }
+.exercise-search input::-webkit-search-cancel-button { appearance: none; }
+.exercise-search button {
+  position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; padding: 0; color: var(--forest);
+  font-size: 1.4rem; font-weight: 500; background: transparent;
+}
+.exercise-search button:hover:enabled { background: #eaf1e9; }
+.exercise-search button:focus-visible { outline-offset: -2px; }
+.exercise-results[data-details=true] { max-height: clamp(10rem, 55dvh, 32rem); }
+.exercise-results[data-details=true] .exercise-description span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.exercise-picker .exercise-search + .exercise-results { max-height: clamp(9rem, 88dvh - 16rem, 29rem); }
+.exercise-results tr[data-selected=false]:hover { background: #f5f8f3; }
+.exercise-more { margin-right: auto; }
+.exercise-details { width: min(480px, 92vw); max-height: 86dvh; overflow-wrap: anywhere; }
+.exercise-details dl { margin: 0; }
+.exercise-details dt { font-size: .88rem; font-weight: 600; color: var(--muted); margin: 18px 0 4px; }
+.exercise-details dd { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+@media (min-width: 701px) {
+  .exercise-results th { position: sticky; top: 0; background: #f3f6f1; }
+  .exercise-results[data-details=true] td { padding-block: 11px; }
+}
+@media (max-width: 470px) {
+  .exercise-picker .exercise-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exercise-actions button { padding-inline: 8px; }
+  .exercise-more { width: 100%; grid-column: 1 / -1; }
+  .exercise-details { padding: 20px; }
+}
 .dialog-actions, .editor-actions { justify-content: flex-end; margin-top: 22px; }
 .editor-actions { border-top: 1px solid var(--line); padding-top: 20px; }
 .plan-editor fieldset > .field { max-width: 580px; }

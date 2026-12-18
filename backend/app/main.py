@@ -7,14 +7,23 @@ from app.core.errors import install_error_handlers
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="GymTracker", version="0.15.0", docs_url="/api/v1/docs",
+    app = FastAPI(title="GymTracker", version="0.17.0", docs_url="/api/v1/docs",
                   redoc_url=None, openapi_url="/api/v1/openapi.json")
     install_error_handlers(app)
-    for module in (health, auth, users, exercises, programs, statistics):
+    for module in (health, auth, users, programs, statistics):
         app.include_router(module.router, prefix="/api/v1")
+    app.include_router(exercises.create_router(
+        search=settings.feature_enabled("exercise_search"),
+        details=settings.feature_enabled("exercise_details"),
+    ), prefix="/api/v1")
+    if settings.feature_enabled("program_delete"):
+        app.include_router(programs.delete_router, prefix="/api/v1")
     records = settings.feature_enabled("records")
     awards = settings.feature_enabled("achievements")
-    app.include_router(workouts.create_router(records=records, achievements=awards), prefix="/api/v1")
+    app.include_router(workouts.create_router(
+        records=records, achievements=awards, filters=settings.feature_enabled("history_filters"),
+        edit=settings.feature_enabled("workout_edit"), delete=settings.feature_enabled("workout_delete"),
+    ), prefix="/api/v1")
     if awards:
         app.include_router(achievements.router, prefix="/api/v1")
     if settings.feature_enabled("friends"):

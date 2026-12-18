@@ -6,11 +6,15 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstr
 
 from app.schemas.common import CalendarDate, InputDTO, RecordId, json_decimal
 from app.schemas.social import AchievementDTO
-from app.schemas.statistics import RecordDTO
+from app.schemas.statistics import DateRangeDTO, RecordDTO
 
 
 class BaseListQuery(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class ExerciseSearchQuery(BaseListQuery):
+    search: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[^\x00]*$")] | None = None
 
 
 ExerciseName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160,
@@ -184,15 +188,43 @@ class WorkoutExerciseInput(InputDTO):
         return distinct_numbers(items, "set_number")
 
 
+WorkoutComment = Annotated[str, StringConstraints(pattern=r"^[^\x00]*$")]
+WorkoutEntries = Annotated[list[WorkoutExerciseInput], Field(min_length=1)]
+
+
 class WorkoutCreateDTO(InputDTO):
     date: CalendarDate
-    comment: Annotated[str, StringConstraints(pattern=r"^[^\x00]*$")] | None = None
-    exercises: list[WorkoutExerciseInput] = Field(min_length=1)
+    comment: WorkoutComment | None = None
+    exercises: WorkoutEntries
 
     @field_validator("exercises")
     @classmethod
     def unique_positions(cls, items):
         return distinct_numbers(items, "position")
+
+
+class WorkoutFiltersDTO(DateRangeDTO):
+    exercise_id: RecordId | None = None
+
+
+class WorkoutPatchDTO(InputDTO):
+    model_config = ConfigDict(json_schema_extra={"minProperties": 1})
+    date: Annotated[CalendarDate | None, BeforeValidator(require_value, json_schema_input_type=CalendarDate)] = Field(
+        default_factory=lambda: None)
+    comment: WorkoutComment | None = None
+    exercises: Annotated[WorkoutEntries | None, BeforeValidator(require_value, json_schema_input_type=WorkoutEntries)] = Field(
+        default_factory=lambda: None)
+
+    @field_validator("exercises")
+    @classmethod
+    def unique_positions(cls, items):
+        return distinct_numbers(items, "position")
+
+    @model_validator(mode="after")
+    def require_changes(self):
+        if not self.model_fields_set:
+            raise ValueError("Передайте хотя бы одно изменение тренировки")
+        return self
 
 
 class WorkoutSetDTO(BaseModel):

@@ -2,12 +2,12 @@ from contextlib import contextmanager
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import distinct, func, select, text
+from sqlalchemy import delete, distinct, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Exercise, Program, ProgramExercise, Workout, WorkoutExercise, WorkoutSet
-from app.schemas.training import ExerciseInputDTO, WorkoutCreateDTO
+from app.schemas.training import ExerciseInputDTO, WorkoutCreateDTO, WorkoutEntries, WorkoutFiltersDTO
 
 
 class TrainingRepository:
@@ -21,8 +21,14 @@ class TrainingRepository:
                      .returning(Exercise.id))
         return list(self.db.scalars(statement))
 
-    def list_exercises(self):
-        return self.db.scalars(select(Exercise).order_by(Exercise.name, Exercise.id)).all()
+    def find_exercises(self, search: str | None = None):
+        statement = select(Exercise)
+        if search:
+            statement = statement.where(Exercise.name.icontains(search, autoescape=True))
+        return self.db.scalars(statement.order_by(Exercise.name, Exercise.id)).all()
+
+    def get_exercise(self, exercise_id: int) -> Exercise | None:
+        return self.db.get(Exercise, exercise_id)
 
     def insert_exercise(self, dto: ExerciseInputDTO) -> Exercise:
         exercise = Exercise(**dto.model_dump())
@@ -30,7 +36,7 @@ class TrainingRepository:
         self.db.flush()
         return exercise
 
-    def get_exercise(self, exercise_id: int) -> Exercise | None:
+    def lock_exercise(self, exercise_id: int) -> Exercise | None:
         statement = (select(Exercise).where(Exercise.id == exercise_id)
                      .with_for_update().execution_options(populate_existing=True))
         return self.db.scalar(statement)
@@ -77,6 +83,10 @@ class TrainingRepository:
         self.db.flush()
         return program
 
+    def delete_program(self, program: Program) -> None:
+        # PostgreSQL cascades this deletion only to the plan's program_exercises.
+        self.db.delete(program)
+
     def defer_program_positions(self):
         self.db.execute(text("SET CONSTRAINTS uq_program_position DEFERRED"))
 
@@ -106,8 +116,12 @@ class TrainingRepository:
         self.db.add(workout)
         self.db.flush()
 
-        ordered = sorted(dto.exercises, key=lambda item: item.position)
-        entries = [WorkoutExercise(workout_id=workout.id, exercise_id=item.exercise_id, position=item.position)
+        self._insert_workout_exercises(workout.id, dto.exercises)
+        return workout.id
+
+    def _insert_workout_exercises(self, workout_id: int, exercises: WorkoutEntries):
+        ordered = sorted(exercises, key=lambda item: item.position)
+        entries = [WorkoutExercise(workout_id=workout_id, exercise_id=item.exercise_id, position=item.position)
                    for item in ordered]
         self.db.add_all(entries)
         self.db.flush()
@@ -115,15 +129,30 @@ class TrainingRepository:
             self.db.add_all(WorkoutSet(workout_exercise_id=entry.id, **work_set.model_dump())
                             for work_set in sorted(item.sets, key=lambda row: row.set_number))
         self.db.flush()
-        return workout.id
 
-    def list_workouts(self, user_id: int):
+    def lock_workout(self, user_id: int, workout_id: int):
+        statement = (select(Workout).where(Workout.id == workout_id, Workout.user_id == user_id)
+                     .with_for_update().execution_options(populate_existing=True))
+        return self.db.scalar(statement)
+
+    def replace_workout_exercises(self, workout_id: int, exercises: WorkoutEntries):
+        self.db.execute(delete(WorkoutExercise).where(WorkoutExercise.workout_id == workout_id))
+        self._insert_workout_exercises(workout_id, exercises)
+
+    def delete_workout(self, workout: Workout):
+        self.db.delete(workout)
+
+    def list_workouts(self, user_id: int, filters: WorkoutFiltersDTO):
         statement = (select(Workout.id, Workout.date, Workout.comment,
                             func.count(distinct(WorkoutExercise.id)).label("exercise_count"),
                             func.count(WorkoutSet.id).label("set_count"))
                      .select_from(Workout).outerjoin(WorkoutExercise).outerjoin(WorkoutSet)
-                     .where(Workout.user_id == user_id).group_by(Workout.id)
-                     .order_by(Workout.date.desc(), Workout.id.desc()))
+                     .group_by(Workout.id).order_by(Workout.date.desc(), Workout.id.desc()))
+        statement = self._workouts_in_period(statement, user_id, filters.date_from, filters.date_to)
+        if filters.exercise_id is not None:
+            # Select matching sessions, but count every exercise and set in each session.
+            matching = select(WorkoutExercise.workout_id).where(WorkoutExercise.exercise_id == filters.exercise_id)
+            statement = statement.where(Workout.id.in_(matching))
         return self.db.execute(statement).mappings().all()
 
     def get_workout(self, user_id: int, workout_id: int):

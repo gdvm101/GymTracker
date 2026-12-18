@@ -50,7 +50,7 @@ class AdminService:
     def update_exercise(self, ctx: AuthContext, id: int, patch: ExercisePatchDTO) -> ExerciseDTO:
         check_admin(ctx)
         with self.training.transaction():
-            exercise = self.training.get_exercise(id)
+            exercise = self.training.lock_exercise(id)
             if exercise is None:
                 raise DomainError("NOT_FOUND")
             for field, value in patch.model_dump(exclude_unset=True).items():
