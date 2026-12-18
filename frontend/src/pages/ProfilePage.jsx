@@ -1,9 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useSession } from "../app/SessionProvider.jsx";
+import Achievements from "../components/Achievements.jsx";
 import FormField from "../components/FormField.jsx";
 import PersonalRecords from "../components/PersonalRecords.jsx";
+import WorkoutCount from "../components/WorkoutCount.jsx";
 import { profileChanges, profileDraft } from "./profileFields.js";
+
+const progressEnabled = import.meta.env.GYMTRACKER_PROFILE_PROGRESS;
+const recordsEnabled = import.meta.env.GYMTRACKER_RECORDS;
+
+function ProfileProgress() {
+  const titleId = progressEnabled ? "profile-progress" : "profile-records";
+  return <section className="panel profile-progress" aria-labelledby={titleId}>
+    <h2 id={titleId}>{progressEnabled ? "Показатели прогресса" : "Личные рекорды"}</h2>
+    <div className={progressEnabled ? "profile-progress-body" : undefined}>
+      {progressEnabled && <WorkoutCount headingId="profile-count" heading="h3" />}
+      {recordsEnabled && <div className="profile-record-list">
+        {progressEnabled && <h3>Личные рекорды</h3>}
+        <PersonalRecords />
+      </div>}
+    </div>
+  </section>;
+}
 
 export default function ProfilePage() {
   const { user, updateProfile } = useSession();
@@ -78,13 +97,14 @@ export default function ProfilePage() {
           </fieldset>
         </form>
       </section>
-      <aside className="panel account-card">
-        <h2>Учётная запись</h2><dl><dt>Электронная почта</dt><dd>{user.email}</dd></dl>
-      </aside>
-      {import.meta.env.GYMTRACKER_RECORDS && <section className="panel profile-records" aria-labelledby="profile-records">
-        <h2 id="profile-records">Личные рекорды</h2>
-        <PersonalRecords />
-      </section>}
+      <div className="profile-sidebar">
+        <aside className="panel account-card">
+          <h2>Учётная запись</h2><dl><dt>Электронная почта</dt><dd>{user.email}</dd></dl>
+        </aside>
+        {progressEnabled && !recordsEnabled && <ProfileProgress />}
+      </div>
+      {recordsEnabled && <ProfileProgress />}
+      {import.meta.env.GYMTRACKER_ACHIEVEMENTS && <Achievements />}
     </div>
   </>;
 }

@@ -12,10 +12,10 @@ export default function WorkoutHistoryPage() {
   const navigate = useNavigate();
   const { user } = useSession();
   const { workoutReceipt } = useOutletContext();
-  const [records] = useState(() => {
-    const receipt = workoutReceipt.current;
-    return receipt && receipt.ownerId === user.id && receipt.workoutId === state?.savedId ? receipt.records : [];
-  });
+  const [receipt] = useState(() => workoutReceipt.current);
+  const confirmation = receipt && receipt.ownerId === user.id && receipt.workoutId === state?.savedId ? receipt : null;
+  const records = confirmation?.records ?? [];
+  const achievements = confirmation?.achievements ?? [];
   useEffect(() => { workoutReceipt.current = null; }, [workoutReceipt]);
   const [selectedId, select] = useState(state?.savedId ?? state?.selectedId ?? null);
   const history = useApiRead(listWorkouts);
@@ -32,6 +32,10 @@ export default function WorkoutHistoryPage() {
         <ul>{records.map(record => <li key={record.exercise_id}>
           {record.exercise_name} — {formatWeight(record.max_weight)} кг
         </li>)}</ul>
+      </>}
+      {import.meta.env.GYMTRACKER_ACHIEVEMENTS && achievements.length > 0 && <>
+        <strong>{achievements.length === 1 ? "Новое достижение" : "Новые достижения"}</strong>
+        <ul>{achievements.map(award => <li key={award.code}>{award.title}</li>)}</ul>
       </>}
     </div>}
     <section className="panel">

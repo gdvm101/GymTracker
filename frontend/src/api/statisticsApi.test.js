@@ -20,17 +20,17 @@ it("R22 передаёт период и сигнал отмены, сохран
 });
 
 it("запрашивает сводку и прогресс за всё время с возможностью отмены", async () => {
-  const fetch = vi.fn(async () => Response.json({}));
+  const fetch = vi.fn(async () => Response.json({ workout_count: 0 }));
   vi.stubGlobal("fetch", fetch);
   const { signal } = new AbortController();
-  await getSummary(signal);
+  expect(await getSummary(signal)).toEqual({ workout_count: 0 });
   await getProgress(10, signal);
   expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/v1/stats/summary", "/api/v1/stats/exercises/10/progress"]);
   expect(fetch.mock.calls.every(([, options]) => options.method === "GET" && options.signal === signal)).toBe(true);
 });
 
 it("передаёт только указанные календарные границы", async () => {
-  const fetch = vi.fn(async () => Response.json({}));
+  const fetch = vi.fn(async () => Response.json({ workout_count: 2 }));
   vi.stubGlobal("fetch", fetch);
   await getSummary(undefined, { date_from: "2026-10-09", date_to: "2026-10-10" });
   await getProgress(11, undefined, { date_to: "2026-10-09" });
@@ -40,4 +40,11 @@ it("передаёт только указанные календарные гр
     "/api/v1/stats/exercises/11/progress?date_to=2026-10-09",
     "/api/v1/stats/exercises/11/progress?date_from=2026-10-10",
   ]);
+});
+
+it("отличает отсутствующий или неверный счётчик от пустой истории", async () => {
+  for (const value of [null, {}, { workout_count: "2" }, { workout_count: -1 }, { workout_count: 1.5 }]) {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(value)));
+    await expect(getSummary()).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
+  }
 });
