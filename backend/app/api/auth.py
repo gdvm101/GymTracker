@@ -20,7 +20,8 @@ def register_route(dto: RegisterDTO, db: DB) -> UserPublic:
 def login_route(dto: LoginDTO, response: Response, db: DB) -> UserPublic:
     result = AuthService(db).login(dto)
     response.set_cookie(COOKIE_NAME, result.session_token, path="/", httponly=True,
-                        samesite="lax", secure=get_settings().session_cookie_secure)
+                        samesite="lax", secure=get_settings().session_cookie_secure,
+                        expires=result.expires_at if dto.remember_me else None)
     response.headers["X-CSRF-Token"] = result.csrf_token
     return result.user
 
