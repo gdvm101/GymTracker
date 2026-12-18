@@ -50,6 +50,7 @@ def test_catalog_create_edit_view_and_cancel(site, screen):
     save.click()
     expect(page.get_by_text("Программа сохранена.", exact=True)).to_be_visible()
     expect(page.get_by_role("radio", name="Тренировка груди")).to_be_checked()
+    expect(page.get_by_role("button", name="Удалить", exact=True)).to_have_count(0)
     edit = page.get_by_role("button", name="Изменить", exact=True)
     edit.click()
     add = page.get_by_role("button", name="+ Добавить упражнение")
