@@ -1,0 +1,861 @@
+{
+  "numTotalTestSuites": 21,
+  "numPassedTestSuites": 21,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 71,
+  "numPassedTests": 71,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1797516000145,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "R27 запрашивает награды текущей сессии без параметров",
+          "status": "passed",
+          "title": "R27 запрашивает награды текущей сессии без параметров",
+          "duration": 98.60561799999982,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "пустой список допустим, для достижения нужны код, название и момент выдачи",
+          "status": "passed",
+          "title": "пустой список допустим, для достижения нужны код, название и момент выдачи",
+          "duration": 152.76531299999988,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "показывает календарный день выдачи в часовом поясе GymTracker",
+          "status": "passed",
+          "title": "показывает календарный день выдачи в часовом поясе GymTracker",
+          "duration": 130.82334200000014,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "подтверждение R15 сохраняет одновременно выданную награду и рекорд",
+          "status": "passed",
+          "title": "подтверждение R15 сохраняет одновременно выданную награду и рекорд",
+          "duration": 31.066624000000047,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516003596,
+      "endTime": 1797516004010.0667,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/achievements.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "R35 получает аккаунты в порядке сервера и допускает пустой список",
+          "status": "passed",
+          "title": "R35 получает аккаунты в порядке сервера и допускает пустой список",
+          "duration": 67.71308599999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R35 отклоняет неоднозначный список и неполные записи",
+          "status": "passed",
+          "title": "R35 отклоняет неоднозначный список и неполные записи",
+          "duration": 26.461637999999994,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R36 передаёт желаемый статус и заголовок CSRF",
+          "status": "passed",
+          "title": "R36 передаёт желаемый статус и заголовок CSRF",
+          "duration": 1.9313240000001315,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R36 сверяет идентификатор аккаунта и запрошенный статус",
+          "status": "passed",
+          "title": "R36 сверяет идентификатор аккаунта и запрошенный статус",
+          "duration": 10.805107000000135,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R08 проверяет структуру записей и однозначность идентификаторов",
+          "status": "passed",
+          "title": "R08 проверяет структуру записей и однозначность идентификаторов",
+          "duration": 16.57123700000011,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R37 передаёт поля упражнения и токен, принимает присвоенный сервером id",
+          "status": "passed",
+          "title": "R37 передаёт поля упражнения и токен, принимает присвоенный сервером id",
+          "duration": 0.8959340000001248,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R38 отправляет только изменённые поля, в том числе явную очистку описания",
+          "status": "passed",
+          "title": "R38 отправляет только изменённые поля, в том числе явную очистку описания",
+          "duration": 22.09922000000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R37 и R38 отклоняют ошибочное подтверждение записи",
+          "status": "passed",
+          "title": "R37 и R38 отклоняют ошибочное подтверждение записи",
+          "duration": 14.363709000000199,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516002149,
+      "endTime": 1797516002309.3638,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/adminApi.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "R08 запрашивает полный список без параметров при очистке",
+          "status": "passed",
+          "title": "R08 запрашивает полный список без параметров при очистке",
+          "duration": 25.22345499999983,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R08 кодирует подстроку одним параметром и передаёт сигнал отмены",
+          "status": "passed",
+          "title": "R08 кодирует подстроку одним параметром и передаёт сигнал отмены",
+          "duration": 5.755337999999938,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R09 запрашивает выбранное упражнение по id в текущем сеансе",
+          "status": "passed",
+          "title": "R09 запрашивает выбранное упражнение по id в текущем сеансе",
+          "duration": 1.4562639999999192,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R09 отклоняет другую карточку и повреждённые данные",
+          "status": "passed",
+          "title": "R09 отклоняет другую карточку и повреждённые данные",
+          "duration": 15.3958140000002,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516003443,
+      "endTime": 1797516003490.3958,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/exercisesApi.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "R28 кодирует часть имени и отмечает только ожидающие исходящие запросы",
+          "status": "passed",
+          "title": "R28 кодирует часть имени и отмечает только ожидающие исходящие запросы",
+          "duration": 75.53897200000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R29, R30 и R34 отклоняют ошибочные данные и карточку другого человека",
+          "status": "passed",
+          "title": "R29, R30 и R34 отклоняют ошибочные данные и карточку другого человека",
+          "duration": 6.930663999999979,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R31–R33 различают получателя, номер запроса и друга и передают CSRF",
+          "status": "passed",
+          "title": "R31–R33 различают получателя, номер запроса и друга и передают CSRF",
+          "duration": 13.996486999999888,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "не подтверждает отправку или решение по чужой заявке",
+          "status": "passed",
+          "title": "не подтверждает отправку или решение по чужой заявке",
+          "duration": 10.819889999999987,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516001823,
+      "endTime": 1797516001930.8198,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/friends.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "HTTP-клиент"
+          ],
+          "fullName": "HTTP-клиент отправляет запрос на свой origin и передаёт AbortSignal",
+          "status": "passed",
+          "title": "отправляет запрос на свой origin и передаёт AbortSignal",
+          "duration": 41.800651000000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HTTP-клиент"
+          ],
+          "fullName": "HTTP-клиент передаёт JSON и CSRF для изменения и принимает новый токен из ответа",
+          "status": "passed",
+          "title": "передаёт JSON и CSRF для изменения и принимает новый токен из ответа",
+          "duration": 9.95649000000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HTTP-клиент"
+          ],
+          "fullName": "HTTP-клиент принимает пустой ответ 204",
+          "status": "passed",
+          "title": "принимает пустой ответ 204",
+          "duration": 0.8937080000000606,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HTTP-клиент"
+          ],
+          "fullName": "HTTP-клиент сохраняет код, путь поля и идентификатор запроса из ErrorDTO",
+          "status": "passed",
+          "title": "сохраняет код, путь поля и идентификатор запроса из ErrorDTO",
+          "duration": 8.11006199999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HTTP-клиент"
+          ],
+          "fullName": "HTTP-клиент различает обрыв связи и неизвестный формат ответа",
+          "status": "passed",
+          "title": "различает обрыв связи и неизвестный формат ответа",
+          "duration": 3.5764050000000225,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "HTTP-клиент"
+          ],
+          "fullName": "HTTP-клиент сохраняет отмену запроса",
+          "status": "passed",
+          "title": "сохраняет отмену запроса",
+          "duration": 1.4270449999999073,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516001877,
+      "endTime": 1797516001943.427,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/httpClient.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "R06 запрашивает настройки текущего сеанса и поддерживает отмену",
+          "status": "passed",
+          "title": "R06 запрашивает настройки текущего сеанса и поддерживает отмену",
+          "duration": 27.51649099999986,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R07 передаёт явный запрет отдельно от второго флага",
+          "status": "passed",
+          "title": "R07 передаёт явный запрет отдельно от второго флага",
+          "duration": 1.2479620000001432,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "проверяет оба логических значения перед показом настроек и подтверждением записи",
+          "status": "passed",
+          "title": "проверяет оба логических значения перед показом настроек и подтверждением записи",
+          "duration": 29.648329999999987,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R34 различает закрытые показатели, пустую массу и ноль тренировок",
+          "status": "passed",
+          "title": "R34 различает закрытые показатели, пустую массу и ноль тренировок",
+          "duration": 5.486605000000054,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отклоняет недопустимые значения показателей в карточке",
+          "status": "passed",
+          "title": "отклоняет недопустимые значения показателей в карточке",
+          "duration": 10.139430999999831,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516001936,
+      "endTime": 1797516002011.1394,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/privacy.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "удаляет всю программу одним запросом с CSRF и принимает пустой ответ",
+          "status": "passed",
+          "title": "удаляет всю программу одним запросом с CSRF и принимает пустой ответ",
+          "duration": 32.06386900000007,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "передаёт ошибку 403 без повторной отправки DELETE",
+          "status": "passed",
+          "title": "передаёт ошибку 403 без повторной отправки DELETE",
+          "duration": 25.965423999999985,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "передаёт ошибку 404 без повторной отправки DELETE",
+          "status": "passed",
+          "title": "передаёт ошибку 404 без повторной отправки DELETE",
+          "duration": 1.1737009999999373,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "передаёт ошибку 503 без повторной отправки DELETE",
+          "status": "passed",
+          "title": "передаёт ошибку 503 без повторной отправки DELETE",
+          "duration": 5.266787000000022,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отличает повреждённый ответ от пустого списка при проверке удаления",
+          "status": "passed",
+          "title": "отличает повреждённый ответ от пустого списка при проверке удаления",
+          "duration": 8.715035999999827,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отправляет точечные команды с CSRF и возвращает актуальный план",
+          "status": "passed",
+          "title": "отправляет точечные команды с CSRF и возвращает актуальный план",
+          "duration": 2.1147580000001653,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516001832,
+      "endTime": 1797516001939.1147,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/programsApi.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "R26 запрашивает максимумы за всё время без параметров и принимает отмену",
+          "status": "passed",
+          "title": "R26 запрашивает максимумы за всё время без параметров и принимает отмену",
+          "duration": 228.7011789999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отличает пустую историю и нулевой максимум от неверного ответа",
+          "status": "passed",
+          "title": "отличает пустую историю и нулевой максимум от неверного ответа",
+          "duration": 274.9261510000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R15 возвращает рекорды подтверждённой записи вместе с её идентификатором",
+          "status": "passed",
+          "title": "R15 возвращает рекорды подтверждённой записи вместе с её идентификатором",
+          "duration": 2.284257000000025,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516003594,
+      "endTime": 1797516004101.2842,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/records.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "UT-22 принимает результат текущего запроса и отбрасывает запоздавший",
+          "status": "passed",
+          "title": "UT-22 принимает результат текущего запроса и отбрасывает запоздавший",
+          "duration": 44.40127900000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "R22 передаёт период и сигнал отмены, сохраняя сотые большого объёма",
+          "status": "passed",
+          "title": "R22 передаёт период и сигнал отмены, сохраняя сотые большого объёма",
+          "duration": 265.5006199999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "запрашивает сводку и прогресс за всё время с возможностью отмены",
+          "status": "passed",
+          "title": "запрашивает сводку и прогресс за всё время с возможностью отмены",
+          "duration": 9.403769999999895,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "передаёт только указанные календарные границы",
+          "status": "passed",
+          "title": "передаёт только указанные календарные границы",
+          "duration": 69.25633900000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отличает отсутствующий или неверный счётчик от пустой истории",
+          "status": "passed",
+          "title": "отличает отсутствующий или неверный счётчик от пустой истории",
+          "duration": 14.54279200000019,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516003693,
+      "endTime": 1797516004108.5427,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/statisticsApi.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "R23 читает ряд за указанные даты, R24/R25 отправляют только поля формы и CSRF",
+          "status": "passed",
+          "title": "R23 читает ряд за указанные даты, R24/R25 отправляют только поля формы и CSRF",
+          "duration": 73.94265399999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "обрабатывает неполный ответ записи и неверную форму списка как ошибки",
+          "status": "passed",
+          "title": "обрабатывает неполный ответ записи и неверную форму списка как ошибки",
+          "duration": 12.422456000000238,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516004253,
+      "endTime": 1797516004339.4224,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/weightApi.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "определяет успешный ответ без ID как неподтверждённое сохранение",
+          "status": "passed",
+          "title": "определяет успешный ответ без ID как неподтверждённое сохранение",
+          "duration": 25.44333100000017,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516004915,
+      "endTime": 1797516004940.4434,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/api/workoutsApi.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "UT-20 · маршруты"
+          ],
+          "fullName": "UT-20 · маршруты отправляет гостя на вход со всех личных адресов",
+          "status": "passed",
+          "title": "отправляет гостя на вход со всех личных адресов",
+          "duration": 11.930481999999984,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "UT-20 · маршруты"
+          ],
+          "fullName": "UT-20 · маршруты открывает главную для вошедшего пользователя",
+          "status": "passed",
+          "title": "открывает главную для вошедшего пользователя",
+          "duration": 0.7727339999999003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "UT-20 · маршруты"
+          ],
+          "fullName": "UT-20 · маршруты учитывает роль и состояние проверки",
+          "status": "passed",
+          "title": "учитывает роль и состояние проверки",
+          "duration": 0.29506400000013855,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516004087,
+      "endTime": 1797516004101.2952,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/app/routes.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "включает текущий календарный день в семь дней на границе года",
+          "status": "passed",
+          "title": "включает текущий календарный день в семь дней на границе года",
+          "duration": 12.959110999999893,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отсчитывает тридцать дней через 29 февраля",
+          "status": "passed",
+          "title": "отсчитывает тридцать дней через 29 февраля",
+          "duration": 0.44998499999996966,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "разрешает один день и открытую границу периода",
+          "status": "passed",
+          "title": "разрешает один день и открытую границу периода",
+          "duration": 18.537788999999975,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "показывает применённые границы или весь период",
+          "status": "passed",
+          "title": "показывает применённые границы или весь период",
+          "duration": 5.455304000000069,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отмечает поле с неверной датой и отклоняет пустой или обратный пользовательский диапазон",
+          "status": "passed",
+          "title": "отмечает поле с неверной датой и отклоняет пустой или обратный пользовательский диапазон",
+          "duration": 3.7596300000000156,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516003364,
+      "endTime": 1797516003404.7595,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/components/chartPeriod.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Черновик программы"
+          ],
+          "fullName": "Черновик программы сохраняет id исходных строк и исходные позиции при переименовании",
+          "status": "passed",
+          "title": "сохраняет id исходных строк и исходные позиции при переименовании",
+          "duration": 30.427099,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик программы"
+          ],
+          "fullName": "Черновик программы переставляет строки без потери id и нумерует оставшиеся после удаления",
+          "status": "passed",
+          "title": "переставляет строки без потери id и нумерует оставшиеся после удаления",
+          "duration": 1.3486689999999726,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик программы"
+          ],
+          "fullName": "Черновик программы указывает путь ошибочного поля и принимает план 1×0",
+          "status": "passed",
+          "title": "указывает путь ошибочного поля и принимает план 1×0",
+          "duration": 30.28706800000009,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик программы"
+          ],
+          "fullName": "Черновик программы создаёт пустой план одним запросом и оставляет служебный ключ в браузере",
+          "status": "passed",
+          "title": "создаёт пустой план одним запросом и оставляет служебный ключ в браузере",
+          "duration": 1.043875000000071,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516002136,
+      "endTime": 1797516002200.044,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/components/programDraft.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Черновик тренировки"
+          ],
+          "fullName": "Черновик тренировки использует локальную дату и начинает без упражнений",
+          "status": "passed",
+          "title": "использует локальную дату и начинает без упражнений",
+          "duration": 28.610167000000047,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик тренировки"
+          ],
+          "fullName": "Черновик тренировки принимает реальные календарные даты и указывает поле ошибки",
+          "status": "passed",
+          "title": "принимает реальные календарные даты и указывает поле ошибки",
+          "duration": 11.034281999999848,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик тренировки"
+          ],
+          "fullName": "Черновик тренировки UT-21 преобразует десятичную запятую, пробелы и нулевые значения в числа JSON",
+          "status": "passed",
+          "title": "UT-21 преобразует десятичную запятую, пробелы и нулевые значения в числа JSON",
+          "duration": 1.070412000000033,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик тренировки"
+          ],
+          "fullName": "Черновик тренировки привязывает ошибку к нужному подходу и отличает пустое поле от нуля",
+          "status": "passed",
+          "title": "привязывает ошибку к нужному подходу и отличает пустое поле от нуля",
+          "duration": 16.742230999999947,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик тренировки"
+          ],
+          "fullName": "Черновик тренировки нумерует оставшиеся строки заново и допускает повтор упражнения",
+          "status": "passed",
+          "title": "нумерует оставшиеся строки заново и допускает повтор упражнения",
+          "duration": 1.4868149999999787,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Черновик тренировки"
+          ],
+          "fullName": "Черновик тренировки требует упражнения и хотя бы один подход в каждом",
+          "status": "passed",
+          "title": "требует упражнения и хотя бы один подход в каждом",
+          "duration": 0.3719979999998486,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516002188,
+      "endTime": 1797516002247.4868,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/components/workoutDraft.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "передаёт только изменённые поля и принимает обе десятичные записи",
+          "status": "passed",
+          "title": "передаёт только изменённые поля и принимает обе десятичные записи",
+          "duration": 13.73172099999988,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "помечает ошибки даты и массы в каждом поле",
+          "status": "passed",
+          "title": "помечает ошибки даты и массы в каждом поле",
+          "duration": 18.352171999999882,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "использует календарный день сервера по обе стороны полуночи",
+          "status": "passed",
+          "title": "использует календарный день сервера по обе стороны полуночи",
+          "duration": 70.41727700000001,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516004122,
+      "endTime": 1797516004225.4172,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/pages/measurementFields.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "отправляет только изменённые поля и переводит запятую в число",
+          "status": "passed",
+          "title": "отправляет только изменённые поля и переводит запятую в число",
+          "duration": 5.149546999999984,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "отклоняет недопустимые размеры до отправки",
+          "status": "passed",
+          "title": "отклоняет недопустимые размеры до отправки",
+          "duration": 0.7064900000000307,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1797516004617,
+      "endTime": 1797516004622.7065,
+      "status": "passed",
+      "message": "",
+      "name": "frontend/src/pages/profileFields.test.js"
+    }
+  ]
+}

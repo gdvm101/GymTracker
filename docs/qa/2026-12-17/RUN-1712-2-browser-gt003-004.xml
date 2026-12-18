@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="8" skipped="0" tests="8" time="47.922" timestamp="2026-12-17T16:49:52.869552+03:00">
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[chromium-wide-workout_delete]" time="13.410">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;    10 × locator resolved to 1 element&#10;       - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E       10 × locator resolved to 1 element
+E          - unexpected value "1"</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[chromium-wide-program_delete]" time="13.609">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    10 × locator resolved to 1 element&#10;       - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       10 × locator resolved to 1 element
+E          - unexpected value "1"</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[firefox-wide-program_delete]" time="20.572">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    7 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       7 × locator resolved to 1 element
+E         - unexpected value "1"</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[chromium-mobile-program_delete]" time="10.829">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    10 × locator resolved to 1 element&#10;       - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       10 × locator resolved to 1 element
+E          - unexpected value "1"</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[chromium-mobile-workout_delete]" time="11.490">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;    9 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E       9 × locator resolved to 1 element
+E         - unexpected value "1"</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[firefox-mobile-program_delete]" time="17.003">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    9 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       9 × locator resolved to 1 element
+E         - unexpected value "1"</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[firefox-wide-workout_delete]" time="16.042">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;    10 × locator resolved to 1 element&#10;       - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E       10 × locator resolved to 1 element
+E          - unexpected value "1"</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[firefox-mobile-workout_delete]" time="17.688">
+      <failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;    10 × locator resolved to 1 element&#10;       - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E       10 × locator resolved to 1 element
+E          - unexpected value "1"</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

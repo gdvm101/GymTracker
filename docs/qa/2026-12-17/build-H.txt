@@ -1,0 +1,13 @@
+VITE_FEATURES=""
+> gymtracker-client@0.18.0 build
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 104 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.48 kB │ gzip:   0.33 kB
+dist/assets/index-B-5AV98X.css   22.94 kB │ gzip:   5.77 kB
+dist/assets/index-C4hcD979.js   340.35 kB │ gzip: 106.29 kB
+✓ built in 5.80s
