@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="0" skipped="0" tests="12" time="94.239" timestamp="2026-12-17T16:45:32.683245+03:00">
+    <testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-wide-expanded]" time="9.668" />
+    <testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[chromium-wide-expanded]" time="14.663" />
+    <testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[firefox-wide-expanded]" time="24.775" />
+    <testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-mobile-expanded]" time="11.184" />
+    <testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[chromium-mobile-expanded]" time="14.109" />
+    <testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-wide-expanded]" time="21.824" />
+    <testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[firefox-mobile-expanded]" time="28.417" />
+    <testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-mobile-expanded]" time="24.378" />
+    <testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[chromium-wide-remember_me]" time="13.874" />
+    <testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[firefox-wide-remember_me]" time="29.641" />
+    <testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[chromium-mobile-remember_me]" time="12.699" />
+    <testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[firefox-mobile-remember_me]" time="31.100" />
+  </testsuite>
+</testsuites>

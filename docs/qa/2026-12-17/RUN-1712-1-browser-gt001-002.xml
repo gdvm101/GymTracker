@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests">
+  <testsuite name="pytest" errors="0" failures="8" skipped="0" tests="8" time="25.129" timestamp="2026-12-17T16:38:48.780017+03:00">
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-wide]" time="6.383">
+      <failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-wide]" time="6.565">
+      <failure message="AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280&#10;assert 2779 &lt;= 1280">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280
+E   assert 2779 &lt;= 1280</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-wide]" time="9.387">
+      <failure message="AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280&#10;assert 2779 &lt;= 1280">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280
+E   assert 2779 &lt;= 1280</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-mobile]" time="5.313">
+      <failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-mobile]" time="5.211">
+      <failure message="AssertionError: scrollWidth=2519, clientWidth=390, viewport=390&#10;assert 2519 &lt;= 390">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2519, clientWidth=390, viewport=390
+E   assert 2519 &lt;= 390</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-mobile]" time="8.988">
+      <failure message="AssertionError: scrollWidth=2519, clientWidth=390, viewport=390&#10;assert 2519 &lt;= 390">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2519, clientWidth=390, viewport=390
+E   assert 2519 &lt;= 390</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-wide]" time="9.328">
+      <failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure>
+    </testcase>
+    <testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-mobile]" time="10.222">
+      <failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure>
+    </testcase>
+  </testsuite>
+</testsuites>
