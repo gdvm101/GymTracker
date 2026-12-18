@@ -76,6 +76,8 @@ button:disabled { cursor: default; }
 
 /* Account forms */
 .auth-main { flex: 1; width: min(460px, calc(100% - 36px)); margin: clamp(36px, 7vh, 74px) auto; }
+.remember-choice { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; }
+.remember-choice input { width: 18px; height: 18px; accent-color: var(--forest); }
 .auth-card { padding: clamp(24px, 4vw, 38px); }
 .auth-card .muted { margin: 10px 0 26px; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }

@@ -23,6 +23,7 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.GYMTRACKER_EXERCISE_SEARCH": enabled.includes("exercise_search"),
       "import.meta.env.GYMTRACKER_EXERCISE_DETAILS": enabled.includes("exercise_details"),
       "import.meta.env.GYMTRACKER_PROGRAM_DELETE": enabled.includes("program_delete"),
+      "import.meta.env.GYMTRACKER_REMEMBER_ME": enabled.includes("remember_me"),
       "import.meta.env.GYMTRACKER_APP_TZ": JSON.stringify(env.APP_TZ ?? "Europe/Moscow"),
       "import.meta.env.VITE_AI_ENABLED": JSON.stringify(clientEnv.VITE_AI_ENABLED ?? env.AI_ENABLED ?? "false"),
     },

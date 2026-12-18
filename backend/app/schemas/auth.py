@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from email_validator import EmailNotValidError, validate_email
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, WithJsonSchema, field_validator, model_validator
 
+from app.core.config import get_settings
 from app.schemas.common import CalendarDate, InputDTO, json_decimal
 
 
@@ -40,8 +41,8 @@ class LoginDTO(Credentials):
 
     @field_validator("remember_me")
     @classmethod
-    def session_cookie_only(cls, value: bool) -> bool:
-        if value:
+    def check_remember_option(cls, value: bool) -> bool:
+        if value and not get_settings().feature_enabled("remember_me"):
             raise ValueError("Постоянный вход относится к расширению remember_me")
         return value
 
