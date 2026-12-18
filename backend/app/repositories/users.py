@@ -5,7 +5,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.db.models import AuthSession, BodyWeightMeasurement, Profile, User
+from app.db.models import AuthSession, BodyWeightMeasurement, Profile, User, UserSettings
+from app.db.models_social import FriendLink
 from app.schemas.auth import BodyWeightInputDTO
 from app.schemas.statistics import DateRangeDTO
 
@@ -21,6 +22,24 @@ class UsersRepository:
         statement = (select(User).where(User.id == user_id).with_for_update()
                      .execution_options(populate_existing=True))
         return self.db.scalar(statement)
+
+    def search_public_users(self, user_id: int, q: str):
+        outgoing = select(FriendLink.id).where(
+            FriendLink.sender_id == user_id, FriendLink.recipient_id == User.id, FriendLink.status == "pending",
+        ).exists()
+        statement = (select(User.id, Profile.name, outgoing.label("outgoing_pending"))
+                     .join(Profile, Profile.user_id == User.id)
+                     .where(User.id != user_id, User.is_blocked.is_(False),
+                            Profile.name.icontains(q, autoescape=True))
+                     .order_by(Profile.name, User.id))
+        return self.db.execute(statement).mappings().all()
+
+    def lock_public_pair(self, user_id: int, other_id: int) -> dict[int, str]:
+        # Both directions of a request acquire the same two locks in the same order.
+        statement = (select(User.id, Profile.name).join(Profile, Profile.user_id == User.id)
+                     .where(User.id.in_([user_id, other_id]), User.is_blocked.is_(False))
+                     .order_by(User.id).with_for_update(of=User))
+        return {row.id: row.name for row in self.db.execute(statement)}
 
     def insert_account(self, email: str, password_hash: str) -> User:
         user = User(email=email, password_hash=password_hash)
@@ -46,15 +65,28 @@ class UsersRepository:
         self.db.execute(update(AuthSession).where(AuthSession.id == session_id, AuthSession.revoked_at.is_(None))
                         .values(revoked_at=now))
 
-    def get_me(self, user_id: int, *, weight_history: bool = False):
-        current_weight = Profile.current_weight
+    @classmethod
+    def current_weight_column(cls, user_id: int, *, weight_history: bool):
         if weight_history:
             # Reading the latest entry also covers a profile edited while the journal was off.
-            current_weight = func.coalesce(self._latest_weight_query(user_id).scalar_subquery(), current_weight)
+            return func.coalesce(cls._latest_weight_query(user_id).scalar_subquery(), Profile.current_weight)
+        return Profile.current_weight
+
+    def get_me(self, user_id: int, *, weight_history: bool = False):
+        current_weight = self.current_weight_column(user_id, weight_history=weight_history)
         statement = (select(User.id, User.email, User.role, Profile.name, Profile.height,
                             current_weight.label("current_weight"), Profile.goal)
                      .join(Profile, Profile.user_id == User.id).where(User.id == user_id))
         return self.db.execute(statement).mappings().one_or_none()
+
+    def get_settings(self, user_id: int) -> UserSettings | None:
+        return self.db.scalar(select(UserSettings).where(UserSettings.user_id == user_id))
+
+    def upsert_settings(self, user_id: int, changes: dict[str, bool]) -> UserSettings:
+        statement = (insert(UserSettings).values(user_id=user_id, **changes)
+                     .on_conflict_do_update(index_elements=[UserSettings.user_id], set_=changes)
+                     .returning(UserSettings).execution_options(populate_existing=True))
+        return self.db.scalars(statement).one()
 
     def lock_profile(self, user_id: int) -> Profile | None:
         return self.db.scalar(select(Profile).where(Profile.user_id == user_id).with_for_update())

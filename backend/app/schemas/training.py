@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError, WithJsonSchema, field_validator, model_validator
 
-from app.schemas.common import CalendarDate, InputDTO, json_decimal
+from app.schemas.common import CalendarDate, InputDTO, RecordId, json_decimal
 from app.schemas.social import AchievementDTO
 from app.schemas.statistics import RecordDTO
 
@@ -25,7 +25,6 @@ class ExerciseListDTO(BaseModel):
     items: list[ExerciseDTO]
 
 
-RecordId = Annotated[int, Field(gt=0, le=2**63 - 1)]
 PositiveCount = Annotated[int, Field(gt=0, le=2**31 - 1)]
 RepCount = Annotated[int, Field(ge=0, le=2**31 - 1)]
 ProgramName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120,

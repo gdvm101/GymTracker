@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(method, path, { json, signal, csrfToken, onCsrfToken, reviver } = {}) {
+export async function request(method, path, { json, signal, csrfToken, onCsrfToken, onHeaders, reviver } = {}) {
   const verb = method.toUpperCase();
   const headers = { Accept: "application/json" };
   if (json !== undefined) headers["Content-Type"] = "application/json";
@@ -46,5 +46,6 @@ export async function request(method, path, { json, signal, csrfToken, onCsrfTok
   }
   const token = response.headers.get("X-CSRF-Token");
   if (token) onCsrfToken?.(token);
+  onHeaders?.(response.headers);
   return data;
 }

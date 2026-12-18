@@ -1,13 +1,13 @@
 from fastapi import FastAPI
 
-from app.api import achievements, auth, exercises, health, measurements, programs, statistics, users, workouts
+from app.api import achievements, auth, exercises, health, measurements, programs, social, statistics, users, workouts
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="GymTracker", version="0.11.0", docs_url="/api/v1/docs",
+    app = FastAPI(title="GymTracker", version="0.13.0", docs_url="/api/v1/docs",
                   redoc_url=None, openapi_url="/api/v1/openapi.json")
     install_error_handlers(app)
     for module in (health, auth, users, exercises, programs, statistics):
@@ -17,6 +17,10 @@ def create_app() -> FastAPI:
     app.include_router(workouts.create_router(records=records, achievements=awards), prefix="/api/v1")
     if awards:
         app.include_router(achievements.router, prefix="/api/v1")
+    if settings.feature_enabled("friends"):
+        app.include_router(social.router, prefix="/api/v1")
+    if settings.feature_enabled("privacy"):
+        app.include_router(users.settings_router, prefix="/api/v1")
     if records:
         app.include_router(statistics.records_router, prefix="/api/v1")
     if settings.feature_enabled("volume"):

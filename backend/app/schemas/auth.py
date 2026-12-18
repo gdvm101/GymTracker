@@ -110,6 +110,24 @@ class MeDTO(ProfileDTO):
     role: Literal["user", "admin"]
 
 
+class SettingsDTO(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    show_weight_to_friends: bool = False
+    show_stats_to_friends: bool = False
+
+
+class SettingsPatchDTO(InputDTO):
+    model_config = ConfigDict(json_schema_extra={"minProperties": 1})
+    show_weight_to_friends: bool = False
+    show_stats_to_friends: bool = False
+
+    @model_validator(mode="after")
+    def contains_change(self):
+        if not self.model_fields_set:
+            raise ValueError("Передайте хотя бы одну настройку приватности")
+        return self
+
+
 class UserPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int

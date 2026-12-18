@@ -2,7 +2,10 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+
+
+RecordId = Annotated[int, Field(gt=0, le=2**63 - 1)]
 
 
 class InputDTO(BaseModel):

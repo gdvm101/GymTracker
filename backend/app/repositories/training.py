@@ -133,9 +133,12 @@ class TrainingRepository:
             statement = statement.where(Workout.date <= date_to)
         return statement
 
+    @classmethod
+    def workout_count_query(cls, user_id: int, date_from: date | None = None, date_to: date | None = None):
+        return cls._workouts_in_period(select(func.count()).select_from(Workout), user_id, date_from, date_to)
+
     def count_workouts(self, user_id: int, date_from: date | None, date_to: date | None) -> int:
-        statement = self._workouts_in_period(select(func.count()).select_from(Workout), user_id, date_from, date_to)
-        return self.db.scalar(statement)
+        return self.db.scalar(self.workout_count_query(user_id, date_from, date_to))
 
     def progress_rows(self, user_id: int, exercise_id: int, date_from: date | None, date_to: date | None):
         statement = (select(Workout.id.label("workout_id"), Workout.date, func.max(WorkoutSet.weight).label("value"))
