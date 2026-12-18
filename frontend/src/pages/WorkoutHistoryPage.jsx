@@ -1,11 +1,29 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
+import { listExercises } from "../api/exercisesApi.js";
+import ChartPeriod from "../components/ChartPeriod.jsx";
+import { allTime } from "../components/chartPeriod.js";
 import { listWorkouts } from "../api/workoutsApi.js";
 import useApiRead from "../api/useApiRead.js";
 import { formatCalendarDate } from "../app/calendar.js";
 import { useSession } from "../app/SessionProvider.jsx";
 import { formatWeight } from "../app/weight.js";
 import ReadStatus from "../components/ReadStatus.jsx";
+
+function HistoryFilters({ period, exerciseId, onChange }) {
+  const catalog = useApiRead(listExercises);
+  return <section className="panel history-filters" aria-label="Фильтры истории">
+    <ChartPeriod label="Период" period={period} onApply={value => onChange(value, exerciseId)} />
+    <ReadStatus result={catalog} />
+    {catalog.status === "ready" && <div className="field">
+      <label htmlFor="history-exercise">Упражнение</label>
+      <select id="history-exercise" value={exerciseId} onChange={event => onChange(period, event.target.value)}>
+        <option value="">Все упражнения</option>
+        {catalog.data.items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select>
+    </div>}
+  </section>;
+}
 
 export default function WorkoutHistoryPage() {
   const { state } = useLocation();
@@ -18,14 +36,26 @@ export default function WorkoutHistoryPage() {
   const achievements = confirmation?.achievements ?? [];
   useEffect(() => { workoutReceipt.current = null; }, [workoutReceipt]);
   const [selectedId, select] = useState(state?.savedId ?? state?.selectedId ?? null);
-  const history = useApiRead(listWorkouts);
+  const [period, setPeriod] = useState(allTime);
+  const [exerciseId, setExerciseId] = useState("");
+  const filtered = Boolean(period.date_from || period.date_to || exerciseId);
+  const load = useCallback(signal => listWorkouts(signal, { ...period, exercise_id: exerciseId }), [period, exerciseId]);
+  const history = useApiRead(load);
+
+  function filterHistory(nextPeriod, nextExercise) {
+    select(null);
+    setPeriod(nextPeriod);
+    setExerciseId(nextExercise);
+  }
+
   const items = history.data?.items ?? [];
+  const showSaved = items.some(row => row.id === state?.savedId);
   const selected = items.find(row => row.id === selectedId);
   return <>
     <div className="section-title page-heading"><h1>История тренировок</h1>
       <Link className="button" to="/app/workouts/new">Начать тренировку</Link>
     </div>
-    {state?.savedId && <div className="notice workout-feedback" role="status">
+    {showSaved && <div className="notice workout-feedback" role="status">
       <p>Тренировка сохранена.</p>
       {import.meta.env.GYMTRACKER_RECORDS && records.length > 0 && <>
         <strong>{records.length === 1 ? "Новый личный рекорд" : "Новые личные рекорды"}</strong>
@@ -38,6 +68,9 @@ export default function WorkoutHistoryPage() {
         <ul>{achievements.map(award => <li key={award.code}>{award.title}</li>)}</ul>
       </>}
     </div>}
+    {state?.deletionMessage && <p className="notice" role="status">{state.deletionMessage}</p>}
+    {import.meta.env.GYMTRACKER_HISTORY_FILTERS &&
+      <HistoryFilters period={period} exerciseId={exerciseId} onChange={filterHistory} />}
     <section className="panel">
       <h2>Сохранённые тренировки</h2>
       <ReadStatus result={history} />
@@ -59,7 +92,9 @@ export default function WorkoutHistoryPage() {
         <div className="button-row list-actions">
           <button type="button" disabled={!selected} onClick={() => navigate("/app/workouts/" + selected.id)}>Открыть тренировку</button>
         </div>
-      </> : <div className="empty"><p>Тренировок пока нет. Запишите первое занятие, и здесь появятся его дата и подходы.</p></div>)}
+      </> : <div className="empty"><p>{filtered
+        ? "По этим условиям тренировок нет. Выберите «За всё время» и «Все упражнения»."
+        : "Тренировок пока нет. Запишите первое занятие, и здесь появятся его дата и подходы."}</p></div>)}
     </section>
   </>;
 }

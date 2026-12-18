@@ -4,6 +4,23 @@ export function emptyWorkout() {
   return { date: todayISO(), comment: "", exercises: [] };
 }
 
+export function draftFromWorkout(workout) {
+  return {
+    date: workout.date,
+    comment: workout.comment ?? "",
+    exercises: workout.exercises.map(entry => ({
+      key: "exercise-" + entry.id,
+      exercise_id: entry.exercise_id,
+      name: entry.exercise_name,
+      sets: entry.sets.map(row => ({
+        key: "set-" + row.id,
+        repetitions: String(row.repetitions),
+        weight: String(row.weight),
+      })),
+    })),
+  };
+}
+
 export function toWorkoutPayload(draft) {
   const errors = {};
   if (!isCalendarDate(draft.date)) errors.date = "Укажите календарную дату тренировки.";

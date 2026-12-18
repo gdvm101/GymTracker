@@ -7,7 +7,7 @@ from app.core.errors import install_error_handlers
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="GymTracker", version="0.17.0", docs_url="/api/v1/docs",
+    app = FastAPI(title="GymTracker", version="0.18.0", docs_url="/api/v1/docs",
                   redoc_url=None, openapi_url="/api/v1/openapi.json")
     install_error_handlers(app)
     for module in (health, auth, users, programs, statistics):
