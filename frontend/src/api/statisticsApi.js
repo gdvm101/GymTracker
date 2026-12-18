@@ -7,7 +7,13 @@ export function periodQuery({ date_from, date_to } = {}) {
   return query.size ? "?" + query.toString() : "";
 }
 
-export const getSummary = (signal, period) => request("GET", "/stats/summary" + periodQuery(period), { signal });
+export async function getSummary(signal, period) {
+  const summary = await request("GET", "/stats/summary" + periodQuery(period), { signal });
+  if (!Number.isSafeInteger(summary?.workout_count) || summary.workout_count < 0) {
+    throw new ApiError(200, "INVALID_RESPONSE", "Не удалось прочитать число тренировок.");
+  }
+  return summary;
+}
 
 export function isRecordList(items) {
   return Array.isArray(items) && items.every(row =>

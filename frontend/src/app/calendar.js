@@ -15,6 +15,12 @@ export function formatCalendarDate(iso) {
   return iso.split("-").reverse().join(".");
 }
 
+export function formatAwardDate(iso, timeZone = import.meta.env.GYMTRACKER_APP_TZ) {
+  return new Date(iso).toLocaleDateString("ru-RU", {
+    timeZone, day: "2-digit", month: "2-digit", year: "numeric",
+  });
+}
+
 export function measurementToday(now = new Date(), timeZone = import.meta.env.GYMTRACKER_APP_TZ) {
   const fields = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
     .formatToParts(now);

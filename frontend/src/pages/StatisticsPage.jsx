@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { listExercises } from "../api/exercisesApi.js";
-import { getProgress, getSummary } from "../api/statisticsApi.js";
+import { getProgress } from "../api/statisticsApi.js";
 import useApiRead from "../api/useApiRead.js";
 import ChartPeriod from "../components/ChartPeriod.jsx";
 import { allTime } from "../components/chartPeriod.js";
@@ -9,6 +9,7 @@ import ProgressTable from "../components/ProgressTable.jsx";
 import PersonalRecords from "../components/PersonalRecords.jsx";
 import ReadStatus from "../components/ReadStatus.jsx";
 import TrainingVolume from "../components/TrainingVolume.jsx";
+import WorkoutCount from "../components/WorkoutCount.jsx";
 
 const ProgressChart = import.meta.env.GYMTRACKER_CHARTS
   ? lazy(() => import("../components/ProgressChart.jsx"))
@@ -28,7 +29,6 @@ function ExerciseProgress({ exerciseId }) {
 }
 
 export default function StatisticsPage() {
-  const summary = useApiRead(getSummary);
   const catalog = useApiRead(listExercises);
   const [exerciseId, selectExercise] = useState("");
   const [chartOpen, setChartOpen] = useState(false);
@@ -42,11 +42,7 @@ export default function StatisticsPage() {
   return <>
     <div className="section-title"><h1>Статистика прогресса</h1></div>
     <div className="stats-layout">
-      <section className="metric stats-summary" aria-labelledby="stats-count">
-        <h2 id="stats-count">Всего тренировок</h2>
-        <ReadStatus result={summary} />
-        {summary.status === "ready" && <><strong>{summary.data.workout_count}</strong><small>За всё время</small></>}
-      </section>
+      <WorkoutCount headingId="stats-count" />
       <section className="panel stats-progress" aria-labelledby="stats-progress">
         <h2 id="stats-progress">{volumeEnabled || recordsEnabled ? "Показатели тренировок" : "Изменение рабочего веса"}</h2>
         <p className="muted">Для каждой тренировки показан самый большой вес, с которым выполнено хотя бы одно повторение.</p>

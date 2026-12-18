@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError, WithJsonSchema, field_validator, model_validator
 
 from app.schemas.common import CalendarDate, InputDTO, json_decimal
+from app.schemas.social import AchievementDTO
 from app.schemas.statistics import RecordDTO
 
 
@@ -188,6 +189,20 @@ class WorkoutDTO(BaseModel):
 
 class WorkoutWithRecordsDTO(WorkoutDTO):
     new_records: list[RecordDTO]
+
+
+class WorkoutWithAchievementsDTO(WorkoutDTO):
+    new_achievements: list[AchievementDTO]
+
+
+class WorkoutWithRecordsAndAchievementsDTO(WorkoutWithRecordsDTO, WorkoutWithAchievementsDTO):
+    pass
+
+
+def workout_result_model(*, records: bool, achievements: bool) -> type[WorkoutDTO]:
+    if achievements:
+        return WorkoutWithRecordsAndAchievementsDTO if records else WorkoutWithAchievementsDTO
+    return WorkoutWithRecordsDTO if records else WorkoutDTO
 
 
 class WorkoutListItemDTO(BaseModel):

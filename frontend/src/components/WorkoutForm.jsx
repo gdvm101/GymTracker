@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { isAwardList } from "../api/socialApi.js";
 import { saveWorkout } from "../api/workoutsApi.js";
 import { isRecordList } from "../api/statisticsApi.js";
 import { useSession } from "../app/SessionProvider.jsx";
@@ -61,8 +62,12 @@ export default function WorkoutForm() {
     setBusy(true); setProblem(""); setErrors({});
     try {
       const saved = await withSession(token => saveWorkout(payload, token));
-      if (import.meta.env.GYMTRACKER_RECORDS && isRecordList(saved.new_records)) {
-        workoutReceipt.current = { ownerId: user.id, workoutId: saved.id, records: saved.new_records };
+      if (import.meta.env.GYMTRACKER_RECORDS || import.meta.env.GYMTRACKER_ACHIEVEMENTS) {
+        workoutReceipt.current = {
+          ownerId: user.id, workoutId: saved.id,
+          records: import.meta.env.GYMTRACKER_RECORDS && isRecordList(saved.new_records) ? saved.new_records : [],
+          achievements: import.meta.env.GYMTRACKER_ACHIEVEMENTS && isAwardList(saved.new_achievements) ? saved.new_achievements : [],
+        };
       }
       setDraft(initial); setDirty(false); setSaving(false);
       navigate("/app/workouts", { replace: true, state: { savedId: saved.id } });
