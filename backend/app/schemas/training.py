@@ -13,12 +13,46 @@ class BaseListQuery(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+ExerciseName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160,
+                                                pattern=r"^[^\x00]+$")]
+ExerciseDescription = Annotated[str, StringConstraints(pattern=r"^[^\x00]*$")]
+LoadType = Literal["external", "bodyweight"]
+
+
+class ExerciseInputDTO(InputDTO):
+    name: ExerciseName
+    description: ExerciseDescription | None = None
+    load_type: LoadType = "external"
+
+
+def require_value(value):
+    if value is None:
+        raise ValueError("Пропустите поле или передайте его значение")
+    return value
+
+
+class ExercisePatchDTO(InputDTO):
+    model_config = ConfigDict(json_schema_extra={"minProperties": 1})
+    # Omitted fields keep their stored values. Only the description can be cleared.
+    name: Annotated[ExerciseName | None, BeforeValidator(require_value, json_schema_input_type=ExerciseName)] = Field(
+        default_factory=lambda: None)
+    description: ExerciseDescription | None = None
+    load_type: Annotated[LoadType | None, BeforeValidator(require_value, json_schema_input_type=LoadType)] = Field(
+        default_factory=lambda: None)
+
+    @model_validator(mode="after")
+    def require_changes(self):
+        if not self.model_fields_set:
+            raise ValueError("Передайте хотя бы одно изменение упражнения")
+        return self
+
+
 class ExerciseDTO(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
     description: str | None
-    load_type: Literal["external", "bodyweight"]
+    load_type: LoadType
 
 
 class ExerciseListDTO(BaseModel):
@@ -38,9 +72,7 @@ class ProgramInput(BaseModel):
     @field_validator("*", mode="before")
     @classmethod
     def reject_explicit_null(cls, value):
-        if value is None:
-            raise ValueError("Пропустите поле или передайте его значение")
-        return value
+        return require_value(value)
 
 
 class ProgramExerciseInput(ProgramInput):

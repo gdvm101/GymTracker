@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     define: {
-      "import.meta.env.VITE_FEATURES": JSON.stringify(features),
+      "import.meta.env.VITE_FEATURES": JSON.stringify(enabled.join(",")),
       "import.meta.env.GYMTRACKER_CHARTS": enabled.includes("charts"),
       "import.meta.env.GYMTRACKER_VOLUME": enabled.includes("volume"),
       "import.meta.env.GYMTRACKER_WEIGHT_HISTORY": enabled.includes("weight_history"),
@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.GYMTRACKER_PROFILE_PROGRESS": enabled.includes("profile_progress"),
       "import.meta.env.GYMTRACKER_FRIENDS": enabled.includes("friends"),
       "import.meta.env.GYMTRACKER_PRIVACY": enabled.includes("privacy"),
+      "import.meta.env.GYMTRACKER_ADMIN": enabled.includes("admin"),
       "import.meta.env.GYMTRACKER_APP_TZ": JSON.stringify(env.APP_TZ ?? "Europe/Moscow"),
       "import.meta.env.VITE_AI_ENABLED": JSON.stringify(clientEnv.VITE_AI_ENABLED ?? env.AI_ENABLED ?? "false"),
     },

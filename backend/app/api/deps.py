@@ -8,6 +8,7 @@ from app.core.errors import DomainError
 from app.core.security import COOKIE_NAME, decode_session_token, verify_csrf
 from app.db.session import get_db
 from app.schemas.auth import AuthContext
+from app.services.admin_service import check_admin
 from app.services.auth_service import AuthService
 
 
@@ -32,6 +33,14 @@ def require_auth(request: Request, raw: SessionToken, db: DB) -> AuthContext:
 
 
 CurrentUser = Annotated[AuthContext, Depends(require_auth)]
+
+
+def require_admin(ctx: CurrentUser) -> AuthContext:
+    check_admin(ctx)
+    return ctx
+
+
+AdminUser = Annotated[AuthContext, Depends(require_admin)]
 
 
 def require_csrf(request: Request, ctx: CurrentUser, raw: SessionToken, origin=Depends(require_origin)) -> AuthContext:

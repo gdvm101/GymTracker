@@ -1,11 +1,13 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useMatch } from "react-router-dom";
 import { useSession } from "./SessionProvider.jsx";
 import { resolveRoute } from "./routes.jsx";
 
 export default function ProtectedRoute({ area }) {
   const session = useSession();
   const location = useLocation();
-  const result = resolveRoute(location.pathname, session, (import.meta.env.VITE_FEATURES ?? "").split(","), area);
+  // Match encoded paths the same way as the router that renders the page.
+  const path = useMatch("/app/admin")?.pattern.path ?? location.pathname;
+  const result = resolveRoute(path, session, (import.meta.env.VITE_FEATURES ?? "").split(","), area);
   if (result.startsWith("/")) {
     const explicitLogout = result === "/login" && session.logoutLocationKey === location.key;
     return <Navigate to={explicitLogout ? "/" : result} replace />;

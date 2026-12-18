@@ -84,6 +84,8 @@ export default function AppLayout() {
           <NavLink to="/app/body-weight" onClick={() => setMenuOpen(false)}>Измерения</NavLink>}
         {import.meta.env.GYMTRACKER_FRIENDS &&
           <NavLink to="/app/friends" onClick={() => setMenuOpen(false)}>Друзья</NavLink>}
+        {import.meta.env.GYMTRACKER_ADMIN && user.role === "admin" &&
+          <NavLink to="/app/admin" onClick={() => setMenuOpen(false)}>Администратор</NavLink>}
       </nav>
       <main className="workspace">
         {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}

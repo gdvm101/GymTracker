@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Exercise, Program, ProgramExercise, Workout, WorkoutExercise, WorkoutSet
-from app.schemas.training import WorkoutCreateDTO
+from app.schemas.training import ExerciseInputDTO, WorkoutCreateDTO
 
 
 class TrainingRepository:
@@ -23,6 +23,17 @@ class TrainingRepository:
 
     def list_exercises(self):
         return self.db.scalars(select(Exercise).order_by(Exercise.name, Exercise.id)).all()
+
+    def insert_exercise(self, dto: ExerciseInputDTO) -> Exercise:
+        exercise = Exercise(**dto.model_dump())
+        self.db.add(exercise)
+        self.db.flush()
+        return exercise
+
+    def get_exercise(self, exercise_id: int) -> Exercise | None:
+        statement = (select(Exercise).where(Exercise.id == exercise_id)
+                     .with_for_update().execution_options(populate_existing=True))
+        return self.db.scalar(statement)
 
     def existing_exercises(self, ids: set[int]) -> set[int]:
         if not ids:
