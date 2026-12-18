@@ -12,6 +12,7 @@ from app.db.models import BodyWeightMeasurement, Profile
 from app.repositories.users import UsersRepository
 from app.schemas.auth import (
     AuthContext, BodyWeightDTO, BodyWeightInputDTO, BodyWeightPatchDTO, MeDTO, ProfileDTO, ProfilePatchDTO,
+    SettingsDTO, SettingsPatchDTO,
 )
 from app.schemas.statistics import DateRangeDTO
 
@@ -30,6 +31,21 @@ class ProfileService:
         if row is None:
             raise DomainError("INTERNAL_ERROR")
         return MeDTO.model_validate(row)
+
+    def get_settings(self, ctx: AuthContext) -> SettingsDTO:
+        row = self.users.get_settings(ctx.user_id)
+        return SettingsDTO.model_validate(row) if row is not None else SettingsDTO()
+
+    def update_settings(self, ctx: AuthContext, patch: SettingsPatchDTO) -> SettingsDTO:
+        changes = patch.model_dump(exclude_unset=True)
+        try:
+            row = self.users.upsert_settings(ctx.user_id, changes)
+            result = SettingsDTO.model_validate(row)
+            self.db.commit()
+            return result
+        except Exception:
+            self.db.rollback()
+            raise
 
     @contextmanager
     def _edit_profile(self, user_id: int) -> Iterator[Profile]:

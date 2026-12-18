@@ -4,6 +4,7 @@ import { useSession } from "../app/SessionProvider.jsx";
 import Achievements from "../components/Achievements.jsx";
 import FormField from "../components/FormField.jsx";
 import PersonalRecords from "../components/PersonalRecords.jsx";
+import PrivacySettings from "../components/PrivacySettings.jsx";
 import WorkoutCount from "../components/WorkoutCount.jsx";
 import { profileChanges, profileDraft } from "./profileFields.js";
 
@@ -33,10 +34,15 @@ export default function ProfilePage() {
   const [notice, setNotice] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+  const [privacyDirty, setPrivacyDirty] = useState(false);
+  const [privacyBusy, setPrivacyBusy] = useState(false);
   const pending = useRef(false);
   const form = useRef(null);
   const dirty = Object.keys(draft).some(key => draft[key] !== original[key]);
-  useEffect(() => { setDirty(dirty); setSaving(busy); }, [dirty, busy, setDirty, setSaving]);
+  useEffect(() => {
+    setDirty(dirty || privacyDirty);
+    setSaving(busy || privacyBusy);
+  }, [dirty, busy, privacyDirty, privacyBusy, setDirty, setSaving]);
   useEffect(() => () => { setDirty(false); setSaving(false); }, [setDirty, setSaving]);
 
   function bind(key) {
@@ -98,6 +104,8 @@ export default function ProfilePage() {
         </form>
       </section>
       <div className="profile-sidebar">
+        {import.meta.env.GYMTRACKER_PRIVACY &&
+          <PrivacySettings onDirty={setPrivacyDirty} busy={privacyBusy} onBusy={setPrivacyBusy} />}
         <aside className="panel account-card">
           <h2>Учётная запись</h2><dl><dt>Электронная почта</dt><dd>{user.email}</dd></dl>
         </aside>

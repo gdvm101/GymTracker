@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.GYMTRACKER_RECORDS": enabled.includes("records"),
       "import.meta.env.GYMTRACKER_ACHIEVEMENTS": enabled.includes("achievements"),
       "import.meta.env.GYMTRACKER_PROFILE_PROGRESS": enabled.includes("profile_progress"),
+      "import.meta.env.GYMTRACKER_FRIENDS": enabled.includes("friends"),
+      "import.meta.env.GYMTRACKER_PRIVACY": enabled.includes("privacy"),
       "import.meta.env.GYMTRACKER_APP_TZ": JSON.stringify(env.APP_TZ ?? "Europe/Moscow"),
       "import.meta.env.VITE_AI_ENABLED": JSON.stringify(clientEnv.VITE_AI_ENABLED ?? env.AI_ENABLED ?? "false"),
     },
