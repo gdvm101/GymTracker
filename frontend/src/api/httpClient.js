@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(method, path, { json, signal, csrfToken, onCsrfToken } = {}) {
+export async function request(method, path, { json, signal, csrfToken, onCsrfToken, reviver } = {}) {
   const verb = method.toUpperCase();
   const headers = { Accept: "application/json" };
   if (json !== undefined) headers["Content-Type"] = "application/json";
@@ -34,7 +34,7 @@ export async function request(method, path, { json, signal, csrfToken, onCsrfTok
   let data = null;
   if (response.status !== 204) {
     try {
-      data = await response.json();
+      data = reviver && response.ok ? JSON.parse(await response.text(), reviver) : await response.json();
     } catch (error) {
       if (signal?.aborted || error.name === "AbortError") throw error;
       throw new ApiError(response.status, "INVALID_RESPONSE", "Не удалось прочитать ответ сервера.", null, requestId);

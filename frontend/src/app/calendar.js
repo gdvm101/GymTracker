@@ -14,3 +14,10 @@ export function isCalendarDate(value) {
 export function formatCalendarDate(iso) {
   return iso.split("-").reverse().join(".");
 }
+
+export function measurementToday(now = new Date(), timeZone = import.meta.env.GYMTRACKER_APP_TZ) {
+  const fields = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(now);
+  const part = name => fields.find(field => field.type === name).value;
+  return [part("year"), part("month"), part("day")].join("-");
+}

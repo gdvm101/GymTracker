@@ -43,7 +43,7 @@ def wait_ready(process, url):
 
 
 @pytest.fixture
-def site(db_engine):
+def site(db_engine, request):
     with socket.socket() as backend_socket, socket.socket() as frontend_socket:
         backend_socket.bind(("127.0.0.1", 0))
         frontend_socket.bind(("127.0.0.1", 0))
@@ -57,8 +57,10 @@ def site(db_engine):
         raise RuntimeError("Браузерные тесты требуют изолированную тестовую схему")
     old_options = db_engine.url.query.get("options", "")
     url = db_engine.url.update_query_dict({"options": (old_options + " -csearch_path=" + schema).strip()})
+    features = getattr(request, "param", "")
     env = {**os.environ, "DATABASE_URL": url.render_as_string(hide_password=False), "FRONTEND_ORIGIN": origin,
-           "FEATURES": "", "AI_ENABLED": "false", "SESSION_COOKIE_SECURE": "false", "GYMTRACKER_API_TARGET": api}
+           "FEATURES": features, "VITE_FEATURES": features, "AI_ENABLED": "false", "VITE_AI_ENABLED": "false",
+           "SESSION_COOKIE_SECURE": "false", "GYMTRACKER_API_TARGET": api}
     frontend = BACKEND_DIR.parent / "frontend"
     with ExitStack() as processes:
         backend = processes.enter_context(server(

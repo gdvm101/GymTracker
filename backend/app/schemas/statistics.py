@@ -1,8 +1,8 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, ValidationInfo, field_serializer, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, WithJsonSchema, field_serializer, field_validator
 
 from app.schemas.common import CalendarDate
 
@@ -40,3 +40,23 @@ class ExerciseProgressDTO(BaseModel):
     exercise_id: int
     unit: Literal["kg"] = "kg"
     points: list[ProgressPointDTO]
+
+
+class RecordDTO(BaseModel):
+    exercise_id: int
+    exercise_name: str
+    max_weight: Decimal
+
+    @field_serializer("max_weight", when_used="json")
+    def json_weight(self, value: Decimal) -> float:
+        return float(value)
+
+
+class RecordListDTO(BaseModel):
+    items: list[RecordDTO]
+
+
+class VolumeDTO(BaseModel):
+    volume: Annotated[Decimal, Field(ge=0, allow_inf_nan=False),
+                      WithJsonSchema({"type": "number", "minimum": 0, "multipleOf": 0.01}, mode="serialization")]
+    unit: Literal["kg_reps"] = "kg_reps"

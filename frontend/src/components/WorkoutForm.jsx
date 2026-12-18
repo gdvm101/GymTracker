@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { saveWorkout } from "../api/workoutsApi.js";
+import { isRecordList } from "../api/statisticsApi.js";
 import { useSession } from "../app/SessionProvider.jsx";
 import ExercisePicker from "./ExercisePicker.jsx";
 import FormField from "./FormField.jsx";
@@ -22,8 +23,8 @@ export default function WorkoutForm() {
   const pending = useRef(false);
   const form = useRef(null);
   const navigate = useNavigate();
-  const { withSession } = useSession();
-  const { setDirty, setSaving } = useOutletContext();
+  const { user, withSession } = useSession();
+  const { setDirty, setSaving, workoutReceipt } = useOutletContext();
   const dirty = draft.date !== initial.date || draft.comment !== "" || draft.exercises.length > 0;
   const firstError = Object.keys(errors)[0];
 
@@ -60,6 +61,9 @@ export default function WorkoutForm() {
     setBusy(true); setProblem(""); setErrors({});
     try {
       const saved = await withSession(token => saveWorkout(payload, token));
+      if (import.meta.env.GYMTRACKER_RECORDS && isRecordList(saved.new_records)) {
+        workoutReceipt.current = { ownerId: user.id, workoutId: saved.id, records: saved.new_records };
+      }
       setDraft(initial); setDirty(false); setSaving(false);
       navigate("/app/workouts", { replace: true, state: { savedId: saved.id } });
     } catch (error) {

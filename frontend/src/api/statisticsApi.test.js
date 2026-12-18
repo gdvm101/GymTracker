@@ -1,11 +1,22 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { getProgress, getSummary } from "./statisticsApi.js";
+import { getProgress, getSummary, getVolume } from "./statisticsApi.js";
+import { formatWeight } from "../app/weight.js";
 import { acceptProgressResponse } from "../pages/StatisticsPage.jsx";
 
 afterEach(() => vi.unstubAllGlobals());
 
 it("UT-22 принимает результат текущего запроса и отбрасывает запоздавший", () => {
   expect([2, 1].map(received => acceptProgressResponse(2, received))).toEqual([true, false]);
+});
+
+it("R22 передаёт период и сигнал отмены, сохраняя сотые большого объёма", async () => {
+  const fetch = vi.fn(async () => new Response('{"volume":214748343225163.53,"unit":"kg_reps"}'));
+  vi.stubGlobal("fetch", fetch);
+  const { signal } = new AbortController();
+  const result = await getVolume(signal, { date_to: "2026-10-10", exercise_id: 10 });
+  expect(fetch.mock.calls[0][0]).toBe("/api/v1/stats/volume?date_to=2026-10-10");
+  expect(fetch.mock.calls[0][1].signal).toBe(signal);
+  expect(formatWeight(result.volume).replace(/\s/g, "")).toBe("214748343225163,53");
 });
 
 it("запрашивает сводку и прогресс за всё время с возможностью отмены", async () => {

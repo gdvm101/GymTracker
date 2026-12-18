@@ -3,12 +3,14 @@ import json
 
 from app.core.errors import DomainError
 from app.repositories.training import TrainingRepository
+from app.repositories.users import UsersRepository
 from app.schemas.auth import AuthContext
 from app.schemas.training import (
     ExerciseListDTO, ProgramCreateDTO, ProgramDTO, ProgramExerciseDTO, ProgramExerciseInput,
     ProgramExercisePatchDTO, ProgramListItemDTO, ProgramPatchDTO, WorkoutCreateDTO, WorkoutDTO,
-    WorkoutExerciseDTO, WorkoutListDTO, WorkoutSetDTO,
+    WorkoutExerciseDTO, WorkoutListDTO, WorkoutSetDTO, WorkoutWithRecordsDTO,
 )
+from app.services.statistics_service import StatisticsService
 
 
 def program_revision(program_id: int, name: str, entries: list[ProgramExerciseDTO]) -> str:
@@ -142,14 +144,26 @@ class TrainingService:
     def list_workouts(self, ctx: AuthContext) -> WorkoutListDTO:
         return WorkoutListDTO(items=self.repository.list_workouts(ctx.user_id))
 
-    def save_workout(self, ctx: AuthContext, dto: WorkoutCreateDTO) -> WorkoutDTO:
+    def save_workout(self, ctx: AuthContext, dto: WorkoutCreateDTO, *, records: bool = False) -> WorkoutDTO:
         with self.repository.transaction():
             available = self.repository.existing_exercises({item.exercise_id for item in dto.exercises})
             for index, item in enumerate(dto.exercises):
                 if item.exercise_id not in available:
                     raise DomainError("NOT_FOUND", field=f"exercises.{index}.exercise_id")
+            if records:
+                # Different sessions of the same athlete must compare against committed workouts in order.
+                owner = UsersRepository(self.repository.db).lock_user(ctx.user_id)
+                if owner is None:
+                    raise DomainError("UNAUTHENTICATED")
+                if owner.is_blocked:
+                    raise DomainError("ACCOUNT_BLOCKED")
+                new_records = StatisticsService(self.repository).find_new_records(ctx, dto)
             workout_id = self.repository.insert_workout(ctx.user_id, dto)
-            return self.get_workout(ctx, workout_id)
+            saved = self.get_workout(ctx, workout_id)
+            if records:
+                return WorkoutWithRecordsDTO(id=saved.id, date=saved.date, comment=saved.comment,
+                                            exercises=saved.exercises, new_records=new_records)
+            return saved
 
     def get_workout(self, ctx: AuthContext, workout_id: int) -> WorkoutDTO:
         rows = self.repository.get_workout(ctx.user_id, workout_id)

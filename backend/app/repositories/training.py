@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import distinct, func, select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -144,3 +145,23 @@ class TrainingRepository:
                      .where(WorkoutExercise.exercise_id == exercise_id, WorkoutSet.repetitions > 0)
                      .group_by(Workout.date, Workout.id).order_by(Workout.date, Workout.id))
         return self.db.execute(self._workouts_in_period(statement, user_id, date_from, date_to)).mappings().all()
+
+    def sum_volume(self, user_id: int, date_from: date | None, date_to: date | None) -> Decimal:
+        total = func.sum(WorkoutSet.weight * WorkoutSet.repetitions)
+        statement = (select(func.coalesce(total, 0)).select_from(Workout)
+                     .join(WorkoutExercise, WorkoutExercise.workout_id == Workout.id)
+                     .join(WorkoutSet, WorkoutSet.workout_exercise_id == WorkoutExercise.id)
+                     .join(Exercise, Exercise.id == WorkoutExercise.exercise_id)
+                     .where(Exercise.load_type == "external"))
+        return self.db.scalar(self._workouts_in_period(statement, user_id, date_from, date_to))
+
+    def record_maxima(self, user_id: int, exercise_ids: set[int] | None = None):
+        statement = (select(Exercise.id.label("exercise_id"), Exercise.name.label("exercise_name"),
+                            func.max(WorkoutSet.weight).label("max_weight"))
+                     .select_from(Workout).join(WorkoutExercise).join(WorkoutSet)
+                     .join(Exercise, Exercise.id == WorkoutExercise.exercise_id)
+                     .where(Workout.user_id == user_id, Exercise.load_type == "external", WorkoutSet.repetitions > 0)
+                     .group_by(Exercise.id, Exercise.name).order_by(Exercise.name, Exercise.id))
+        if exercise_ids is not None:
+            statement = statement.where(Exercise.id.in_(exercise_ids))
+        return self.db.execute(statement).mappings().all()

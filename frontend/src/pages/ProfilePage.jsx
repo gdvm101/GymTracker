@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useSession } from "../app/SessionProvider.jsx";
 import FormField from "../components/FormField.jsx";
+import PersonalRecords from "../components/PersonalRecords.jsx";
 import { profileChanges, profileDraft } from "./profileFields.js";
 
 export default function ProfilePage() {
@@ -46,7 +47,10 @@ export default function ProfilePage() {
       setOriginal(updated); setDraft(updated); setNotice("Изменения сохранены.");
     } catch (error) {
       if (error.details?.field && Object.hasOwn(draft, error.details.field)) {
-        setErrors({ [error.details.field]: error.message });
+        const field = error.details.field;
+        const clearingHistory = import.meta.env.GYMTRACKER_WEIGHT_HISTORY && field === "current_weight" &&
+          patch.current_weight === null && error.code === "INVALID_INPUT";
+        setErrors({ [field]: clearingHistory ? "В журнале есть измерения. Введите новую массу или исправьте запись в разделе «Измерения»." : error.message });
       } else setProblem(error.message);
     } finally {
       setBusy(false);
@@ -63,7 +67,9 @@ export default function ProfilePage() {
             <FormField label="Имя" autoComplete="given-name" {...bind("name")} />
             <div className="field-pair">
               <FormField label="Рост, см" inputMode="decimal" placeholder="180" {...bind("height")} />
-              <FormField label="Масса тела, кг" inputMode="decimal" placeholder="70,5" {...bind("current_weight")} />
+              <FormField label="Масса тела, кг" inputMode="decimal" placeholder="70,5"
+                hint={import.meta.env.GYMTRACKER_WEIGHT_HISTORY ? "Новая масса сохранится в журнале за сегодня." : undefined}
+                {...bind("current_weight")} />
             </div>
             <FormField label="Цель тренировок" multiline rows={3} {...bind("goal")} />
             {problem && <p className="notice error" role="alert">{problem}</p>}
@@ -75,6 +81,10 @@ export default function ProfilePage() {
       <aside className="panel account-card">
         <h2>Учётная запись</h2><dl><dt>Электронная почта</dt><dd>{user.email}</dd></dl>
       </aside>
+      {import.meta.env.GYMTRACKER_RECORDS && <section className="panel profile-records" aria-labelledby="profile-records">
+        <h2 id="profile-records">Личные рекорды</h2>
+        <PersonalRecords />
+      </section>}
     </div>
   </>;
 }

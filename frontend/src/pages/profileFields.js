@@ -6,6 +6,19 @@ export function profileDraft(profile) {
   };
 }
 
+export function positiveMetric(value, places) {
+  const clean = value.trim().replace(",", ".");
+  const numeric = Number(clean);
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(clean) || !(numeric > 0) || numeric >= 10000) {
+    return { error: "Введите положительное число меньше 10 000." };
+  }
+  const fraction = (clean.split(".")[1] ?? "").replace(/0+$/, "");
+  if (fraction.length > places) {
+    return { error: places === 1 ? "Допускается один знак после запятой." : "Допускается до двух знаков после запятой." };
+  }
+  return { value: numeric };
+}
+
 export function profileChanges(draft, original) {
   const errors = {};
   const patch = {};
@@ -17,18 +30,10 @@ export function profileChanges(draft, original) {
       else patch[key] = key === "goal" && value === "" ? null : value;
       continue;
     }
-    const clean = value.trim().replace(",", ".");
-    if (clean === "") { patch[key] = null; continue; }
-    const places = key === "height" ? 1 : 2;
-    const fraction = (clean.split(".")[1] ?? "").replace(/0+$/, "");
-    const numeric = Number(clean);
-    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(clean) || !(numeric > 0) || numeric >= 10000) {
-      errors[key] = "Введите положительное число меньше 10 000.";
-    } else if (fraction.length > places) {
-      errors[key] = places === 1 ? "Допускается один знак после запятой." : "Допускается до двух знаков после запятой.";
-    } else {
-      patch[key] = numeric;
-    }
+    if (value.trim() === "") { patch[key] = null; continue; }
+    const metric = positiveMetric(value, key === "height" ? 1 : 2);
+    if (metric.error) errors[key] = metric.error;
+    else patch[key] = metric.value;
   }
   return { patch, errors };
 }
