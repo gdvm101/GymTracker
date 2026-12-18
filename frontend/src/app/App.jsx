@@ -47,6 +47,8 @@ const router = createBrowserRouter([{
         { path: "workouts/new", element: <WorkoutNewPage /> },
         { path: "workouts", element: <WorkoutHistoryPage /> },
         { path: "workouts/:id", element: <WorkoutDetailsPage /> },
+        ...(import.meta.env.GYMTRACKER_WORKOUT_EDIT
+          ? [{ path: "workouts/:id/edit", element: <WorkoutDetailsPage edit /> }] : []),
         { path: "stats", element: <StatisticsPage /> },
         ...(import.meta.env.GYMTRACKER_WEIGHT_HISTORY ? [{ path: "body-weight", element: <WeightHistoryPage /> }] : []),
         ...(import.meta.env.GYMTRACKER_FRIENDS ? [{ path: "friends", element: <FriendsPage /> }] : []),

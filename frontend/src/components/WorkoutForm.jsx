@@ -1,19 +1,20 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { isAwardList } from "../api/socialApi.js";
-import { saveWorkout } from "../api/workoutsApi.js";
+import { saveWorkout, updateWorkout } from "../api/workoutsApi.js";
 import { isRecordList } from "../api/statisticsApi.js";
 import { useSession } from "../app/SessionProvider.jsx";
 import ExercisePicker from "./ExercisePicker.jsx";
 import FormField from "./FormField.jsx";
 import VerifyWorkoutSave from "./VerifyWorkoutSave.jsx";
 import WorkoutExerciseFields from "./WorkoutExerciseFields.jsx";
-import { emptyWorkout, toWorkoutPayload } from "./workoutDraft.js";
+import { draftFromWorkout, emptyWorkout, toWorkoutPayload } from "./workoutDraft.js";
 
 export { toWorkoutPayload } from "./workoutDraft.js";
 
-export default function WorkoutForm() {
-  const [initial] = useState(emptyWorkout);
+export default function WorkoutForm({ workout }) {
+  const [initial] = useState(() => workout ? draftFromWorkout(workout) : emptyWorkout());
+  const detailsPath = workout ? "/app/workouts/" + workout.id : "/app";
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState({});
   const [problem, setProblem] = useState("");
@@ -26,7 +27,8 @@ export default function WorkoutForm() {
   const navigate = useNavigate();
   const { user, withSession } = useSession();
   const { setDirty, setSaving, workoutReceipt } = useOutletContext();
-  const dirty = draft.date !== initial.date || draft.comment !== "" || draft.exercises.length > 0;
+  const dirty = workout ? draft !== initial :
+    draft.date !== initial.date || draft.comment !== "" || draft.exercises.length > 0;
   const firstError = Object.keys(errors)[0];
 
   useLayoutEffect(() => { setDirty(dirty); setSaving(busy); }, [dirty, busy, setDirty, setSaving]);
@@ -61,6 +63,14 @@ export default function WorkoutForm() {
     pending.current = true;
     setBusy(true); setProblem(""); setErrors({});
     try {
+      if (workout) {
+        await withSession(token => updateWorkout(workout.id, payload, token));
+        setDraft(initial);
+        setDirty(false);
+        setSaving(false);
+        navigate(detailsPath, { replace: true });
+        return;
+      }
       const saved = await withSession(token => saveWorkout(payload, token));
       if (import.meta.env.GYMTRACKER_RECORDS || import.meta.env.GYMTRACKER_ACHIEVEMENTS) {
         workoutReceipt.current = {
@@ -111,9 +121,9 @@ export default function WorkoutForm() {
       {firstError && <div className="notice error">Проверьте отмеченные поля. <button type="button"
         className="text-action" onClick={() => focusField(firstError)}>Исправить</button></div>}
       {problem && <p className="notice error" role="alert">{problem}</p>}
-      {uncertainDate && <VerifyWorkoutSave date={uncertainDate} onAllowRetry={() => setUncertainDate(null)} />}
+      {uncertainDate && <VerifyWorkoutSave workoutId={workout?.id} date={uncertainDate} onAllowRetry={() => setUncertainDate(null)} />}
       <div className="button-row editor-actions">
-        <Link className="button secondary" to="/app">Отмена</Link>
+        <Link className="button secondary" to={detailsPath}>Отмена</Link>
         <button type="submit" disabled={busy || Boolean(uncertainDate)}>{busy ? "Сохраняем…" : "Сохранить тренировку"}</button>
       </div>
     </form>

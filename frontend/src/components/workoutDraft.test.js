@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatCalendarDate, isCalendarDate, todayISO } from "../app/calendar.js";
-import { emptyWorkout, toWorkoutPayload } from "./workoutDraft.js";
+import { draftFromWorkout, emptyWorkout, toWorkoutPayload } from "./workoutDraft.js";
 
 function exercise(repetitions, weight, exercise_id = 10) {
   return { key: 43, exercise_id, name: "Жим гантелей", sets: [{ key: 92, repetitions, weight }] };
@@ -64,4 +64,16 @@ describe("Черновик тренировки", () => {
     expect(Object.keys(toWorkoutPayload(draft()).errors)).toEqual(["exercises"]);
     expect(Object.keys(toWorkoutPayload(draft({ ...exercise("1", "1"), sets: [] })).errors)).toEqual(["exercises.0.sets"]);
   });
+});
+
+it("возвращает в редактор дробный вес, нулевые повторы и пустой комментарий", () => {
+  const saved = { date: "2026-10-10", comment: null, exercises: [
+    { id: 8, exercise_id: 10, exercise_name: "Жим гантелей", sets: [{ id: 7, repetitions: 0, weight: 32.25 }] },
+  ] };
+  const draft = draftFromWorkout(saved);
+  expect(draft.exercises[0].sets[0].weight).toBe("32.25");
+  const { errors, payload } = toWorkoutPayload(draft);
+  expect(errors).toEqual({});
+  expect(payload.comment).toBeNull();
+  expect(payload.exercises[0].sets).toEqual([{ set_number: 1, weight: 32.25, repetitions: 0 }]);
 });

@@ -24,6 +24,7 @@ export default function ProgramsPage() {
   const [selectedId, select] = useState(state?.savedId ?? null);
   const [removal, setRemoval] = useState(null);
   const programs = result.data ?? [];
+  const showSaved = programs.some(row => row.id === state?.savedId);
   const selected = programs.find(row => row.id === selectedId);
 
   function choose(id) {
@@ -43,7 +44,7 @@ export default function ProgramsPage() {
       <h1>Мои программы</h1>
       <Link className="button" to="/app/programs/new">+ Новая программа</Link>
     </div>
-    {state?.savedId && <p className="notice" role="status">Программа сохранена.</p>}
+    {showSaved && <p className="notice" role="status">Программа сохранена.</p>}
     {canDelete && removal && result.status === "ready" &&
       <RemovalNotice removal={removal} programs={programs} />}
     <section className="panel">
