@@ -113,6 +113,9 @@ def test_at33_seven_sections_and_protected_direct_links(site, screen):
             expect(counter(page)).to_have_text("1")
             page.get_by_role("combobox", name="Упражнение").select_option(label="Жим гантелей")
             expect(stats_rows(page).get_by_role("cell")).to_have_text(["09.10.2026", "10"])
+            expect(page.get_by_role("button", name="График", exact=True)).to_have_count(0)
+            expect(page.get_by_label("Период графика")).to_have_count(0)
+            expect(page.get_by_role("button", name="Тренировочный объём")).to_have_count(0)
         page.get_by_role("link", name="GymTracker, главная").click()
     for path in ["/app/admin", "/app/assistant"]:
         page.goto(site + path)

@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError, WithJsonSchema, field_validator, model_validator
 
 from app.schemas.common import CalendarDate, InputDTO, json_decimal
+from app.schemas.statistics import RecordDTO
 
 
 class BaseListQuery(BaseModel):
@@ -183,6 +184,10 @@ class WorkoutDTO(BaseModel):
     date: date
     comment: str | None
     exercises: list[WorkoutExerciseDTO]
+
+
+class WorkoutWithRecordsDTO(WorkoutDTO):
+    new_records: list[RecordDTO]
 
 
 class WorkoutListItemDTO(BaseModel):

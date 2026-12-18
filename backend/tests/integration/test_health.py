@@ -8,6 +8,6 @@ def test_readiness_reads_the_migrated_database(client):
 def test_h_only_registers_implemented_routes(client):
     document = client.get("/api/v1/openapi.json").json()
     assert "/api/v1/health" in document["paths"]
-    for route in ("/api/v1/ai", "/api/v1/groups", "/api/v1/notifications"):
+    for route in ("/api/v1/ai", "/api/v1/groups", "/api/v1/notifications", "/api/v1/stats/volume"):
         assert route not in document["paths"]
         assert client.get(route).status_code == 404

@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     features: str = ""
     ai_enabled: bool = False
 
+    def feature_enabled(self, name: str) -> bool:
+        return name in (part.strip() for part in self.features.split(","))
+
     @field_validator("database_url", "test_database_url")
     @classmethod
     def postgres_url(cls, value: str | None) -> str | None:

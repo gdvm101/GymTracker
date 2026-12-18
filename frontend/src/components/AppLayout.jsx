@@ -12,6 +12,7 @@ export default function AppLayout() {
   const [dirty, showDirty] = useState(false);
   const [saving, showSaving] = useState(false);
   const edit = useRef({ dirty: false, saving: false });
+  const workoutReceipt = useRef(null);
   const setDirty = useCallback(value => { edit.current.dirty = value; showDirty(value); }, []);
   const setSaving = useCallback(value => { edit.current.saving = value; showSaving(value); }, []);
   const [logoutDialog, setLogoutDialog] = useState(false);
@@ -79,10 +80,12 @@ export default function AppLayout() {
         <NavLink end to="/app/workouts/new" onClick={() => setMenuOpen(false)}>Тренировка</NavLink>
         <NavLink end={Boolean(creatingWorkout)} to="/app/workouts" onClick={() => setMenuOpen(false)}>История</NavLink>
         <NavLink to="/app/stats" onClick={() => setMenuOpen(false)}>Статистика</NavLink>
+        {import.meta.env.GYMTRACKER_WEIGHT_HISTORY &&
+          <NavLink to="/app/body-weight" onClick={() => setMenuOpen(false)}>Измерения</NavLink>}
       </nav>
       <main className="workspace">
         {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}
-        <Outlet context={{ setDirty, setSaving }} />
+        <Outlet context={{ setDirty, setSaving, workoutReceipt }} />
       </main>
     </div>
     {logoutDialog && <ConfirmDialog title="Уйти без сохранения?" message="При выходе вы потеряете несохранённые изменения."

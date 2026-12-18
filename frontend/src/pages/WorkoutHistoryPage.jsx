@@ -1,13 +1,22 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { listWorkouts } from "../api/workoutsApi.js";
 import useApiRead from "../api/useApiRead.js";
 import { formatCalendarDate } from "../app/calendar.js";
+import { useSession } from "../app/SessionProvider.jsx";
+import { formatWeight } from "../app/weight.js";
 import ReadStatus from "../components/ReadStatus.jsx";
 
 export default function WorkoutHistoryPage() {
   const { state } = useLocation();
   const navigate = useNavigate();
+  const { user } = useSession();
+  const { workoutReceipt } = useOutletContext();
+  const [records] = useState(() => {
+    const receipt = workoutReceipt.current;
+    return receipt && receipt.ownerId === user.id && receipt.workoutId === state?.savedId ? receipt.records : [];
+  });
+  useEffect(() => { workoutReceipt.current = null; }, [workoutReceipt]);
   const [selectedId, select] = useState(state?.savedId ?? state?.selectedId ?? null);
   const history = useApiRead(listWorkouts);
   const items = history.data?.items ?? [];
@@ -16,7 +25,15 @@ export default function WorkoutHistoryPage() {
     <div className="section-title page-heading"><h1>История тренировок</h1>
       <Link className="button" to="/app/workouts/new">Начать тренировку</Link>
     </div>
-    {state?.savedId && <p className="notice" role="status">Тренировка сохранена.</p>}
+    {state?.savedId && <div className="notice workout-feedback" role="status">
+      <p>Тренировка сохранена.</p>
+      {import.meta.env.GYMTRACKER_RECORDS && records.length > 0 && <>
+        <strong>{records.length === 1 ? "Новый личный рекорд" : "Новые личные рекорды"}</strong>
+        <ul>{records.map(record => <li key={record.exercise_id}>
+          {record.exercise_name} — {formatWeight(record.max_weight)} кг
+        </li>)}</ul>
+      </>}
+    </div>}
     <section className="panel">
       <h2>Сохранённые тренировки</h2>
       <ReadStatus result={history} />

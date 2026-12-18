@@ -12,8 +12,8 @@ from tests.db_support import migrate, test_database_engine
 
 
 @pytest.fixture(autouse=True)
-def h_configuration(monkeypatch):
-    monkeypatch.setenv("FEATURES", "")
+def feature_configuration(monkeypatch, request):
+    monkeypatch.setenv("FEATURES", getattr(request, "param", ""))
     monkeypatch.setenv("AI_ENABLED", "false")
     get_settings.cache_clear()
     yield

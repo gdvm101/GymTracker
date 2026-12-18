@@ -1,12 +1,12 @@
 from dataclasses import dataclass, field as dataclass_field
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
 from email_validator import EmailNotValidError, validate_email
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, WithJsonSchema, field_validator, model_validator
 
-from app.schemas.common import InputDTO, json_decimal
+from app.schemas.common import CalendarDate, InputDTO, json_decimal
 
 
 def normalize_email(value: str) -> str:
@@ -47,7 +47,40 @@ class LoginDTO(Credentials):
 
 
 Height = Annotated[Decimal, Field(gt=0, max_digits=5, decimal_places=1), BeforeValidator(json_decimal)]
-Weight = Annotated[Decimal, Field(gt=0, max_digits=6, decimal_places=2), BeforeValidator(json_decimal)]
+weight_json = WithJsonSchema({"type": "number", "exclusiveMinimum": 0, "maximum": 9999.99,
+                              "multipleOf": 0.01}, mode="validation")
+Weight = Annotated[Decimal, Field(gt=0, max_digits=6, decimal_places=2), BeforeValidator(json_decimal), weight_json]
+
+
+class BodyWeightInputDTO(InputDTO):
+    measured_on: CalendarDate
+    weight: Weight
+
+
+class BodyWeightPatchDTO(InputDTO):
+    model_config = ConfigDict(json_schema_extra={"minProperties": 1})
+    measured_on: Annotated[CalendarDate | None, WithJsonSchema({"type": "string", "format": "date"}, mode="validation")] = Field(default_factory=lambda: None)
+    weight: Annotated[Weight | None, weight_json] = Field(default_factory=lambda: None)
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def require_value(cls, value):
+        if value is None:
+            raise ValueError("Передайте значение или пропустите поле")
+        return value
+
+    @model_validator(mode="after")
+    def contains_change(self):
+        if not self.model_fields_set:
+            raise ValueError("Передайте дату или массу тела")
+        return self
+
+
+class BodyWeightDTO(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    measured_on: date
+    weight: float
 
 
 class ProfilePatchDTO(InputDTO):

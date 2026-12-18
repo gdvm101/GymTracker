@@ -16,6 +16,7 @@ import WorkoutNewPage from "../pages/WorkoutNewPage.jsx";
 import WorkoutHistoryPage from "../pages/WorkoutHistoryPage.jsx";
 import WorkoutDetailsPage from "../pages/WorkoutDetailsPage.jsx";
 import StatisticsPage from "../pages/StatisticsPage.jsx";
+import WeightHistoryPage from "../pages/WeightHistoryPage.jsx";
 
 function MissingPage({ to }) {
   return <div className="panel missing"><h1>Страница не найдена</h1><Link to={to}>На главную</Link></div>;
@@ -45,6 +46,7 @@ const router = createBrowserRouter([{
         { path: "workouts", element: <WorkoutHistoryPage /> },
         { path: "workouts/:id", element: <WorkoutDetailsPage /> },
         { path: "stats", element: <StatisticsPage /> },
+        ...(import.meta.env.GYMTRACKER_WEIGHT_HISTORY ? [{ path: "body-weight", element: <WeightHistoryPage /> }] : []),
         { path: "*", element: <MissingPage to="/app" /> },
       ] },
     ] },

@@ -2,13 +2,20 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, "../backend", ["FEATURES", "AI_ENABLED"]);
+  const env = loadEnv(mode, "../backend", ["FEATURES", "AI_ENABLED", "APP_TZ"]);
   const clientEnv = loadEnv(mode, process.cwd(), "VITE_");
-  // Only the public feature flags are embedded into the client.
+  const features = clientEnv.VITE_FEATURES ?? env.FEATURES ?? "";
+  const enabled = features.split(",").map(name => name.trim());
+  // The browser uses the same calendar day as the measurement service.
   return {
     plugins: [react()],
     define: {
-      "import.meta.env.VITE_FEATURES": JSON.stringify(clientEnv.VITE_FEATURES ?? env.FEATURES ?? ""),
+      "import.meta.env.VITE_FEATURES": JSON.stringify(features),
+      "import.meta.env.GYMTRACKER_CHARTS": enabled.includes("charts"),
+      "import.meta.env.GYMTRACKER_VOLUME": enabled.includes("volume"),
+      "import.meta.env.GYMTRACKER_WEIGHT_HISTORY": enabled.includes("weight_history"),
+      "import.meta.env.GYMTRACKER_RECORDS": enabled.includes("records"),
+      "import.meta.env.GYMTRACKER_APP_TZ": JSON.stringify(env.APP_TZ ?? "Europe/Moscow"),
       "import.meta.env.VITE_AI_ENABLED": JSON.stringify(clientEnv.VITE_AI_ENABLED ?? env.AI_ENABLED ?? "false"),
     },
     server: {

@@ -6,6 +6,8 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.errors import DomainError
+from app.core.config import get_settings
+from app.main import create_app
 from app.repositories.training import TrainingRepository
 from app.schemas.auth import AuthContext
 from app.schemas.statistics import DateRangeDTO
@@ -49,3 +51,23 @@ def test_unknown_exercise_is_distinct_from_an_empty_history():
         StatisticsService(repo).exercise_progress(AuthContext(7, 21, "user"), 9000, DateRangeDTO())
     assert error.value.code == "NOT_FOUND"
     repo.progress_rows.assert_not_called()
+
+
+def test_volume_forwards_owner_and_period_to_repository():
+    repo = Mock(spec=TrainingRepository)
+    repo.sum_volume.return_value = Decimal("37.65")
+    period = DateRangeDTO(date_to="2026-10-10")
+    result = StatisticsService(repo).training_volume(AuthContext(7, 21, "user"), period)
+    repo.sum_volume.assert_called_once_with(7, None, date(2026, 10, 10))
+    assert result.volume == Decimal("37.65") and result.unit == "kg_reps"
+
+
+@pytest.mark.parametrize(("flags", "registered"), [
+    ("", False), ("charts", False), ("volume_preview", False), (" charts, volume ", True), ("volume", True),
+])
+def test_volume_flag_controls_api_registration(monkeypatch, flags, registered):
+    monkeypatch.setenv("FEATURES", flags)
+    get_settings.cache_clear()
+    paths = create_app().openapi()["paths"]
+    assert ("/api/v1/stats/volume" in paths) is registered
+    assert "/api/v1/stats/summary" in paths and "/api/v1/stats/exercises/{exercise_id}/progress" in paths
