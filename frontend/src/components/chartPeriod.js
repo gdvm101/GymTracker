@@ -8,6 +8,15 @@ export function lastDays(days, now = new Date()) {
   return { date_from: todayISO(first), date_to: todayISO(now) };
 }
 
+export function periodChoice({ date_from, date_to }, now = new Date()) {
+  if (!date_from && !date_to) return "all";
+  for (const days of [7, 30]) {
+    const range = lastDays(days, now);
+    if (date_from === range.date_from && date_to === range.date_to) return String(days);
+  }
+  return "custom";
+}
+
 export function periodError({ date_from: from, date_to: to }) {
   if (!from && !to) return { date_from: "Укажите хотя бы одну дату." };
   if (from && !isCalendarDate(from)) return { date_from: "Укажите корректную дату начала." };

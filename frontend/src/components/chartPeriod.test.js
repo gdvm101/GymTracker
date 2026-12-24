@@ -1,5 +1,14 @@
 import { expect, it } from "vitest";
-import { allTime, describePeriod, lastDays, periodError } from "./chartPeriod.js";
+import { allTime, describePeriod, lastDays, periodChoice, periodError } from "./chartPeriod.js";
+
+it("восстанавливает выбор по датам из ссылки на историю", () => {
+  const now = new Date(2026, 9, 11);
+  expect(periodChoice(allTime, now)).toBe("all");
+  expect(periodChoice(lastDays(7, now), now)).toBe("7");
+  expect(periodChoice(lastDays(30, now), now)).toBe("30");
+  expect(periodChoice({ date_from: "", date_to: "2026-10-10" }, now)).toBe("custom");
+  expect(periodChoice(lastDays(7, now), new Date(2026, 9, 12))).toBe("custom");
+});
 
 it("включает текущий календарный день в семь дней на границе года", () => {
   const today = new Date(2027, 0, 3, 0, 10);

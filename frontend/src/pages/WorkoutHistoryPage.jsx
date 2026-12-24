@@ -1,32 +1,54 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { listExercises } from "../api/exercisesApi.js";
-import ChartPeriod from "../components/ChartPeriod.jsx";
-import { allTime } from "../components/chartPeriod.js";
-import { listWorkouts } from "../api/workoutsApi.js";
+import { historyQuery, listWorkouts } from "../api/workoutsApi.js";
 import useApiRead from "../api/useApiRead.js";
 import { formatCalendarDate } from "../app/calendar.js";
 import { useSession } from "../app/SessionProvider.jsx";
 import { formatWeight } from "../app/weight.js";
+import ChartPeriod from "../components/ChartPeriod.jsx";
 import ReadStatus from "../components/ReadStatus.jsx";
 
-function HistoryFilters({ period, exerciseId, onChange }) {
+const filtersEnabled = import.meta.env.GYMTRACKER_HISTORY_FILTERS;
+
+function readFilters(search) {
+  const params = new URLSearchParams(search);
+  return {
+    date_from: params.get("date_from") || "",
+    date_to: params.get("date_to") || "",
+    exercise_id: params.get("exercise_id") || "",
+  };
+}
+
+function HistoryFilters({ filters, onApply }) {
   const catalog = useApiRead(listExercises);
+  const exercises = catalog.data?.items ?? [];
+  const { date_from, date_to, exercise_id } = filters;
+  const missing = exercise_id && !exercises.some(item => String(item.id) === exercise_id);
   return <section className="panel history-filters" aria-label="Фильтры истории">
-    <ChartPeriod label="Период" period={period} onApply={value => onChange(value, exerciseId)} />
+    <ChartPeriod key={date_from + "/" + date_to} label="Период" period={{ date_from, date_to }}
+      onApply={period => onApply({ ...period, exercise_id })}>
+      <div className="field">
+        <label htmlFor="history-exercise">Упражнение</label>
+        <select id="history-exercise" value={exercise_id} disabled={!exercises.length && !exercise_id}
+          onChange={event => onApply({ ...filters, exercise_id: event.target.value })}>
+          <option value="">Все упражнения</option>
+          {missing && <option value={exercise_id} disabled>
+            {catalog.status === "loading" ? "Загружаем…" : "Упражнение недоступно"}
+          </option>}
+          {exercises.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </div>
+      <button type="button" className="secondary" disabled={!date_from && !date_to && !exercise_id}
+        onClick={() => onApply({})}>Сбросить фильтры</button>
+    </ChartPeriod>
     <ReadStatus result={catalog} />
-    {catalog.status === "ready" && <div className="field">
-      <label htmlFor="history-exercise">Упражнение</label>
-      <select id="history-exercise" value={exerciseId} onChange={event => onChange(period, event.target.value)}>
-        <option value="">Все упражнения</option>
-        {catalog.data.items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select>
-    </div>}
+    {catalog.status === "ready" && !exercises.length && <p className="empty">В справочнике пока нет упражнений.</p>}
   </section>;
 }
 
 export default function WorkoutHistoryPage() {
-  const { state } = useLocation();
+  const { state, search } = useLocation();
   const navigate = useNavigate();
   const { user } = useSession();
   const { workoutReceipt } = useOutletContext();
@@ -36,25 +58,29 @@ export default function WorkoutHistoryPage() {
   const achievements = confirmation?.achievements ?? [];
   useEffect(() => { workoutReceipt.current = null; }, [workoutReceipt]);
   const [selectedId, select] = useState(state?.savedId ?? state?.selectedId ?? null);
-  const [period, setPeriod] = useState(allTime);
-  const [exerciseId, setExerciseId] = useState("");
-  const filtered = Boolean(period.date_from || period.date_to || exerciseId);
-  const load = useCallback(signal => listWorkouts(signal, { ...period, exercise_id: exerciseId }), [period, exerciseId]);
+  const filters = useMemo(() => filtersEnabled ? readFilters(search) : {}, [search]);
+  const historySearch = historyQuery(filters);
+  const load = useCallback(signal => listWorkouts(signal, filters), [filters]);
   const history = useApiRead(load);
+  const items = history.data?.items ?? [];
+  const selected = items.find(row => row.id === selectedId);
+  const showSaved = items.some(row => row.id === state?.savedId);
 
-  function filterHistory(nextPeriod, nextExercise) {
+  function applyFilters(next) {
     select(null);
-    setPeriod(nextPeriod);
-    setExerciseId(nextExercise);
+    navigate("/app/workouts" + historyQuery(next));
   }
 
-  const items = history.data?.items ?? [];
-  const showSaved = items.some(row => row.id === state?.savedId);
-  const selected = items.find(row => row.id === selectedId);
+  function openWorkout() {
+    navigate("/app/workouts/" + selected.id, { state: { historySearch } });
+  }
+
   return <>
     <div className="section-title page-heading"><h1>История тренировок</h1>
       <Link className="button" to="/app/workouts/new">Начать тренировку</Link>
     </div>
+    {import.meta.env.GYMTRACKER_WORKOUT_DELETE && history.status === "ready" && (state?.deletedId || state?.missingId) &&
+      <p className="notice" role="status">{state.deletedId ? "Тренировка удалена." : "Этой тренировки уже нет в истории."}</p>}
     {showSaved && <div className="notice workout-feedback" role="status">
       <p>Тренировка сохранена.</p>
       {import.meta.env.GYMTRACKER_RECORDS && records.length > 0 && <>
@@ -68,12 +94,14 @@ export default function WorkoutHistoryPage() {
         <ul>{achievements.map(award => <li key={award.code}>{award.title}</li>)}</ul>
       </>}
     </div>}
-    {state?.deletionMessage && <p className="notice" role="status">{state.deletionMessage}</p>}
-    {import.meta.env.GYMTRACKER_HISTORY_FILTERS &&
-      <HistoryFilters period={period} exerciseId={exerciseId} onChange={filterHistory} />}
+    {filtersEnabled && <HistoryFilters filters={filters} onApply={applyFilters} />}
     <section className="panel">
       <h2>Сохранённые тренировки</h2>
-      <ReadStatus result={history} />
+      {historySearch && history.error?.status === 404
+        ? <p className="notice error" role="alert">Упражнение не найдено. Выберите другое или сбросьте фильтры.</p>
+        : historySearch && history.error?.status === 422
+          ? <p className="notice error" role="alert">Проверьте период и упражнение или сбросьте фильтры.</p>
+          : <ReadStatus result={history} />}
       {history.status === "ready" && (items.length ? <>
         <div className="table-wrap"><table className="history-table" aria-label="Сохранённые тренировки">
           <thead><tr><th>Дата</th><th>Комментарий</th><th>Упражнений</th><th>Подходов</th></tr></thead>
@@ -90,11 +118,11 @@ export default function WorkoutHistoryPage() {
           })}</tbody>
         </table></div>
         <div className="button-row list-actions">
-          <button type="button" disabled={!selected} onClick={() => navigate("/app/workouts/" + selected.id)}>Открыть тренировку</button>
+          <button type="button" disabled={!selected} onClick={openWorkout}>Открыть тренировку</button>
         </div>
-      </> : <div className="empty"><p>{filtered
-        ? "По этим условиям тренировок нет. Выберите «За всё время» и «Все упражнения»."
-        : "Тренировок пока нет. Запишите первое занятие, и здесь появятся его дата и подходы."}</p></div>)}
+      </> : historySearch
+        ? <p className="empty" role="status">По этим фильтрам тренировок нет. Измените условия или сбросьте фильтры.</p>
+        : <div className="empty"><p>Тренировок пока нет. Запишите первое занятие, и здесь появятся его дата и подходы.</p></div>)}
     </section>
   </>;
 }

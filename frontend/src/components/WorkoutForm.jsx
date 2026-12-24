@@ -6,19 +6,20 @@ import { isRecordList } from "../api/statisticsApi.js";
 import { useSession } from "../app/SessionProvider.jsx";
 import ExercisePicker from "./ExercisePicker.jsx";
 import FormField from "./FormField.jsx";
-import VerifyWorkoutSave from "./VerifyWorkoutSave.jsx";
+import VerifyWorkoutSave, { VerifyWorkoutEdit } from "./VerifyWorkoutSave.jsx";
 import WorkoutExerciseFields from "./WorkoutExerciseFields.jsx";
-import { draftFromWorkout, emptyWorkout, toWorkoutPayload } from "./workoutDraft.js";
+import { emptyWorkout, makeWorkoutDraft, toWorkoutPatch, toWorkoutPayload } from "./workoutDraft.js";
 
 export { toWorkoutPayload } from "./workoutDraft.js";
 
-export default function WorkoutForm({ workout }) {
-  const [initial] = useState(() => workout ? draftFromWorkout(workout) : emptyWorkout());
-  const detailsPath = workout ? "/app/workouts/" + workout.id : "/app";
+export default function WorkoutForm({ workout = null, historySearch = "" }) {
+  const editing = import.meta.env.GYMTRACKER_WORKOUT_EDIT && Boolean(workout);
+  const details = editing ? "/app/workouts/" + workout.id : "/app";
+  const [initial] = useState(() => editing ? makeWorkoutDraft(workout) : emptyWorkout());
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState({});
   const [problem, setProblem] = useState("");
-  const [uncertainDate, setUncertainDate] = useState(null);
+  const [unconfirmed, setUnconfirmed] = useState(null);
   const [picker, setPicker] = useState(false);
   const [busy, setBusy] = useState(false);
   const serial = useRef(0);
@@ -27,8 +28,7 @@ export default function WorkoutForm({ workout }) {
   const navigate = useNavigate();
   const { user, withSession } = useSession();
   const { setDirty, setSaving, workoutReceipt } = useOutletContext();
-  const dirty = workout ? draft !== initial :
-    draft.date !== initial.date || draft.comment !== "" || draft.exercises.length > 0;
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
   const firstError = Object.keys(errors)[0];
 
   useLayoutEffect(() => { setDirty(dirty); setSaving(busy); }, [dirty, busy, setDirty, setSaving]);
@@ -38,14 +38,20 @@ export default function WorkoutForm({ workout }) {
     setDraft(next); setErrors({}); setProblem("");
   }
   function replaceSets(index, sets) {
+    if (sets.length !== draft.exercises[index].sets.length) {
+      sets = sets.map((row, i) => ({ ...row, set_number: i + 1 }));
+    }
     change({ ...draft, exercises: draft.exercises.map((item, i) => i === index ? { ...item, sets } : item) });
+  }
+  function replaceExercises(exercises) {
+    change({ ...draft, exercises: exercises.map((entry, i) => ({ ...entry, position: i + 1 })) });
   }
   function newSet() {
     return { key: ++serial.current, repetitions: "", weight: "" };
   }
   function addExercise(item) {
     const entry = { key: ++serial.current, exercise_id: item.id, name: item.name, sets: [newSet()] };
-    change({ ...draft, exercises: [...draft.exercises, entry] });
+    replaceExercises([...draft.exercises, entry]);
     setPicker(false);
   }
   function focusField(path) {
@@ -55,20 +61,25 @@ export default function WorkoutForm({ workout }) {
     setErrors(next);
     requestAnimationFrame(() => focusField(Object.keys(next)[0]));
   }
+  function finishEdit() {
+    setDraft(initial); setDirty(false); setSaving(false);
+    navigate(details, { replace: true, state: { updatedId: workout.id, historySearch } });
+  }
   async function save(event) {
     event.preventDefault();
-    if (pending.current || uncertainDate) return;
-    const { payload, errors: invalid } = toWorkoutPayload(draft);
+    if (pending.current || unconfirmed) return;
+    const { payload, errors: invalid } = editing ? toWorkoutPatch(draft, initial) : toWorkoutPayload(draft);
     if (Object.keys(invalid).length) { showErrors(invalid); return; }
+    if (editing && !Object.keys(payload).length) {
+      setProblem("Данные тренировки совпадают с сохранёнными.");
+      return;
+    }
     pending.current = true;
     setBusy(true); setProblem(""); setErrors({});
     try {
-      if (workout) {
+      if (editing) {
         await withSession(token => updateWorkout(workout.id, payload, token));
-        setDraft(initial);
-        setDirty(false);
-        setSaving(false);
-        navigate(detailsPath, { replace: true });
+        finishEdit();
         return;
       }
       const saved = await withSession(token => saveWorkout(payload, token));
@@ -88,7 +99,7 @@ export default function WorkoutForm({ workout }) {
         showErrors({ [field]: message });
       } else if (error.status === 0 || error.code === "INVALID_RESPONSE"
                  || (error.status >= 500 && error.code !== "DATABASE_ERROR")) {
-        setUncertainDate(payload.date);
+        setUnconfirmed(payload);
       } else {
         setProblem(error.message);
       }
@@ -100,11 +111,11 @@ export default function WorkoutForm({ workout }) {
 
   return <section className="panel workout-editor">
     <form ref={form} onSubmit={save} noValidate aria-busy={busy}>
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || (editing && Boolean(unconfirmed))}>
         <div className="workout-meta">
           <FormField type="date" name="date" label="Дата тренировки" required value={draft.date}
             error={errors.date} onChange={event => change({ ...draft, date: event.target.value })} />
-          <FormField name="comment" label="Комментарий" placeholder="Необязательно" value={draft.comment}
+          <FormField name="comment" label="Комментарий" placeholder="Необязательно" value={draft.comment} multiline={editing}
             error={errors.comment} onChange={event => change({ ...draft, comment: event.target.value })} />
         </div>
         <h2>Упражнения и подходы</h2>
@@ -114,17 +125,21 @@ export default function WorkoutForm({ workout }) {
           onChange={(j, field, value) => replaceSets(i, entry.sets.map((row, k) => k === j ? { ...row, [field]: value } : row))}
           onAddSet={() => replaceSets(i, [...entry.sets, newSet()])}
           onRemoveSet={j => replaceSets(i, entry.sets.filter((_, k) => k !== j))}
-          onRemove={() => change({ ...draft, exercises: draft.exercises.filter((_, k) => k !== i) })} />)}
+          onRemove={() => replaceExercises(draft.exercises.filter((_, k) => k !== i))} />)}
         <button type="button" name="exercises" className="secondary add-workout-exercise" onClick={() => setPicker(true)}>+ Упражнение</button>
         {draft.exercises.length > 0 && <p className="muted weight-note">Для двух гантелей указывайте суммарный вес. Без отягощения можно указать 0 кг.</p>}
       </fieldset>
       {firstError && <div className="notice error">Проверьте отмеченные поля. <button type="button"
         className="text-action" onClick={() => focusField(firstError)}>Исправить</button></div>}
       {problem && <p className="notice error" role="alert">{problem}</p>}
-      {uncertainDate && <VerifyWorkoutSave workoutId={workout?.id} date={uncertainDate} onAllowRetry={() => setUncertainDate(null)} />}
+      {unconfirmed && (editing
+        ? <VerifyWorkoutEdit id={workout.id} patch={unconfirmed} onConfirmed={finishEdit} onAllowRetry={() => setUnconfirmed(null)} />
+        : <VerifyWorkoutSave date={unconfirmed.date} onAllowRetry={() => setUnconfirmed(null)} />)}
       <div className="button-row editor-actions">
-        <Link className="button secondary" to={detailsPath}>Отмена</Link>
-        <button type="submit" disabled={busy || Boolean(uncertainDate)}>{busy ? "Сохраняем…" : "Сохранить тренировку"}</button>
+        <Link className="button secondary" to={details} state={{ historySearch }}>Отмена</Link>
+        <button type="submit" disabled={busy || Boolean(unconfirmed) || (editing && !dirty)}>
+          {busy ? "Сохраняем…" : "Сохранить тренировку"}
+        </button>
       </div>
     </form>
     {picker && <ExercisePicker onChoose={addExercise} onCancel={() => setPicker(false)} />}

@@ -24,8 +24,8 @@ export default function ProgramsPage() {
   const [selectedId, select] = useState(state?.savedId ?? null);
   const [removal, setRemoval] = useState(null);
   const programs = result.data ?? [];
-  const showSaved = programs.some(row => row.id === state?.savedId);
   const selected = programs.find(row => row.id === selectedId);
+  const showSaved = programs.some(row => row.id === state?.savedId);
 
   function choose(id) {
     setRemoval(null);
@@ -64,7 +64,7 @@ export default function ProgramsPage() {
           <button type="button" disabled={!selected} onClick={() => navigate("/app/programs/" + selected.id)}>Открыть</button>
           <button type="button" className="secondary" disabled={!selected}
             onClick={() => navigate("/app/programs/" + selected.id + "/edit")}>Изменить</button>
-          {canDelete && <DeleteProgramButton program={selected} onRefresh={refreshAfterDelete} />}
+          {canDelete && <DeleteProgramButton item={selected} onRefresh={refreshAfterDelete} />}
         </div>
         {canDelete && <p className="muted program-hint">Сохранённые тренировки остаются в истории после удаления программы.</p>}
       </> : <p className="empty">У вас пока нет программ. Выберите «+ Новая программа», чтобы составить первый план.</p>)}

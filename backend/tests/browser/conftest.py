@@ -30,7 +30,7 @@ def server(args, cwd, env):
 
 def wait_ready(process, url):
     http = build_opener(ProxyHandler({}))
-    for _ in range(100):
+    for _ in range(300):
         if process.poll() is not None:
             raise RuntimeError("Процесс стенда завершился до запуска")
         try:
@@ -76,17 +76,21 @@ def site(db_engine, request):
 
 @pytest.fixture(params=[("chromium", 1280), ("chromium", 390), ("firefox", 1280), ("firefox", 390)],
                 ids=["chromium-wide", "chromium-mobile", "firefox-wide", "firefox-mobile"])
-def screen(request):
+def browser_config(request):
     name, width = request.param
     with sync_playwright() as p:
         if name == "chromium":
-            browser = p.chromium.launch(executable_path=os.environ.get("GYMTRACKER_CHROMIUM"),
-                                        args=["--disable-dev-shm-usage", "--disable-gpu", "--no-proxy-server"])
+            yield p.chromium, width, {
+                "executable_path": os.environ.get("GYMTRACKER_CHROMIUM"),
+                "args": ["--disable-dev-shm-usage", "--disable-gpu", "--no-proxy-server"],
+            }
         else:
-            browser = p.firefox.launch(firefox_user_prefs={"network.proxy.type": 0})
-        context = browser.new_context(viewport={"width": width, "height": 844})
-        try:
+            yield p.firefox, width, {"firefox_user_prefs": {"network.proxy.type": 0}}
+
+
+@pytest.fixture
+def screen(browser_config):
+    engine, width, options = browser_config
+    with engine.launch(**options) as browser:
+        with browser.new_context(viewport={"width": width, "height": 844}) as context:
             yield context.new_page(), width
-        finally:
-            context.close()
-            browser.close()

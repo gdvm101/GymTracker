@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatCalendarDate, isCalendarDate, todayISO } from "../app/calendar.js";
-import { draftFromWorkout, emptyWorkout, toWorkoutPayload } from "./workoutDraft.js";
+import { emptyWorkout, makeWorkoutDraft, toWorkoutPatch, toWorkoutPayload } from "./workoutDraft.js";
 
 function exercise(repetitions, weight, exercise_id = 10) {
   return { key: 43, exercise_id, name: "Жим гантелей", sets: [{ key: 92, repetitions, weight }] };
@@ -66,12 +66,41 @@ describe("Черновик тренировки", () => {
   });
 });
 
+describe("Правка сохранённой тренировки", () => {
+  const workout = {
+    id: 8, date: "2026-10-10", comment: "Утро",
+    exercises: [{ id: 1, exercise_id: 10, exercise_name: "Жим гантелей", position: 7,
+      sets: [{ id: 2, set_number: 3, repetitions: 0, weight: 12.5 }] }],
+  };
+  const initial = makeWorkoutDraft(workout);
+
+  it("оставляет подходы на месте при изменении даты и очистке комментария", () => {
+    const changed = { ...initial, date: "2026-10-11", comment: "" };
+    expect(toWorkoutPatch(changed, initial)).toEqual({ errors: {}, payload: { date: changed.date, comment: null } });
+    expect(makeWorkoutDraft({ ...workout, comment: null }).comment).toBe("");
+  });
+
+  it("сравнивает числовые значения и сохраняет исходную нумерацию подходов", () => {
+    const changed = makeWorkoutDraft(workout);
+    const row = changed.exercises[0].sets[0];
+    expect(row).toMatchObject({ weight: "12,5", repetitions: "0" });
+    row.weight = "12.50";
+    expect(toWorkoutPatch(changed, initial).payload).toEqual({});
+    row.weight = "0";
+    expect(toWorkoutPatch(changed, initial).payload).toEqual({
+      exercises: [{ exercise_id: 10, position: 7, sets: [{ set_number: 3, repetitions: 0, weight: 0 }] }],
+    });
+    row.weight = "0,125";
+    expect(toWorkoutPatch(changed, initial).errors["exercises.0.sets.0.weight"]).toBeTruthy();
+  });
+});
+
 it("возвращает в редактор дробный вес, нулевые повторы и пустой комментарий", () => {
   const saved = { date: "2026-10-10", comment: null, exercises: [
     { id: 8, exercise_id: 10, exercise_name: "Жим гантелей", sets: [{ id: 7, repetitions: 0, weight: 32.25 }] },
   ] };
-  const draft = draftFromWorkout(saved);
-  expect(draft.exercises[0].sets[0].weight).toBe("32.25");
+  const draft = makeWorkoutDraft(saved);
+  expect(draft.exercises[0].sets[0].weight).toBe("32,25");
   const { errors, payload } = toWorkoutPayload(draft);
   expect(errors).toEqual({});
   expect(payload.comment).toBeNull();

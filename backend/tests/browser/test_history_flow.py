@@ -2,7 +2,8 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.browser.helpers import authenticate
-from tests.browser.test_charts_flow import set_range, workout
+from tests.browser.test_charts_flow import workout
+from tests.browser.test_history_filters_flow import set_dates
 from tests.browser.test_statistics_flow import counter, stats_rows
 from tests.browser.test_workout_flow import history_rows, input_set, set_rows
 
@@ -58,7 +59,7 @@ def test_at16_combine_filters_and_clear_each(site, screen):
     workout(page, site, headers, "2026-10-11", [(8, 40)], exercise=11)
     page.goto(site + "/app/workouts")
     expect(history_rows(page)).to_have_count(3)
-    set_range(page, "2026-10-10", "2026-10-11")
+    set_dates(page, "2026-10-10", "2026-10-11")
     expect(history_rows(page)).to_have_count(2)
     selection = page.get_by_label("Упражнение", exact=True)
     selection.select_option(label="Жим гантелей")
@@ -67,7 +68,7 @@ def test_at16_combine_filters_and_clear_each(site, screen):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     selection.select_option(label="Все упражнения")
     expect(history_rows(page)).to_have_count(2)
-    set_range(page, "2026-10-08", "2026-10-08")
-    expect(page.get_by_text("По этим условиям тренировок нет.", exact=False)).to_be_visible()
+    set_dates(page, "2026-10-08", "2026-10-08")
+    expect(page.get_by_text("По этим фильтрам тренировок нет.", exact=False)).to_be_visible()
     page.get_by_label("Период", exact=True).select_option(label="За всё время")
     expect(history_rows(page)).to_have_count(3)

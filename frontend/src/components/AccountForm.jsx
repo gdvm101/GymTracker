@@ -3,16 +3,17 @@ import { Link } from "react-router-dom";
 import FormField from "./FormField.jsx";
 
 export default function AccountForm({ registration, initialEmail = "", notice, onSubmit }) {
+  const canRemember = import.meta.env.GYMTRACKER_REMEMBER_ME && !registration;
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [remember, setRemember] = useState(false);
-  const allowRemember = !registration && import.meta.env.GYMTRACKER_REMEMBER_ME;
   const [errors, setErrors] = useState({});
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const form = useRef(null);
+
   const fieldToFocus = useRef(null);
 
   useLayoutEffect(() => {
@@ -50,7 +51,7 @@ export default function AccountForm({ registration, initialEmail = "", notice, o
     setBusy(true);
     try {
       const credentials = { email: address, password };
-      if (allowRemember) credentials.remember_me = remember;
+      if (canRemember) credentials.remember_me = remember;
       await onSubmit(credentials);
     } catch (error) {
       const field = error.details?.field;
@@ -80,8 +81,9 @@ export default function AccountForm({ registration, initialEmail = "", notice, o
             hint={registration ? "От 8 до 128 символов" : undefined} />
           {registration && <FormField name="confirmation" label="Подтверждение пароля" type="password" required autoComplete="new-password"
             value={confirmation} onChange={e => edit("confirmation", setConfirmation, e.target.value)} error={errors.confirmation} />}
-          {allowRemember && <label className="remember-choice">
-            <input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} />
+          {canRemember && <label className="remember-me">
+            <input type="checkbox" name="remember_me" autoComplete="off" checked={remember}
+              onChange={e => setRemember(e.target.checked)} />
             Запомнить меня
           </label>}
           <button className="full" type="submit">{busy ? "Отправляем…" : registration ? "Создать аккаунт" : "Войти"}</button>

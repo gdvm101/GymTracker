@@ -1,9 +1,9 @@
 import { useState } from "react";
 import FormField from "./FormField.jsx";
-import { allTime, describePeriod, lastDays, periodError } from "./chartPeriod.js";
+import { allTime, describePeriod, lastDays, periodChoice, periodError } from "./chartPeriod.js";
 
-export default function ChartPeriod({ label, period, onApply }) {
-  const [choice, setChoice] = useState("all");
+export default function ChartPeriod({ label, period, onApply, children }) {
+  const [choice, setChoice] = useState(() => periodChoice(period));
   const [draft, setDraft] = useState(period);
   const [errors, setErrors] = useState({});
 
@@ -28,13 +28,16 @@ export default function ChartPeriod({ label, period, onApply }) {
   }
 
   return <form className="chart-period" aria-label="Выбор периода" onSubmit={apply}>
-    <div className="field"><label htmlFor="chart-period">{label}</label>
-      <select id="chart-period" value={choice} onChange={choose}>
-        <option value="all">За всё время</option>
-        <option value="7">Последние 7 дней</option>
-        <option value="30">Последние 30 дней</option>
-        <option value="custom">Свой период</option>
-      </select>
+    <div className="period-controls">
+      <div className="field"><label htmlFor="chart-period">{label}</label>
+        <select id="chart-period" value={choice} onChange={choose}>
+          <option value="all">За всё время</option>
+          <option value="7">Последние 7 дней</option>
+          <option value="30">Последние 30 дней</option>
+          <option value="custom">Свой период</option>
+        </select>
+      </div>
+      {children}
     </div>
     {choice === "custom" && <div className="chart-dates">
       <FormField label="Дата начала" name="date_from" type="date" value={draft.date_from} onChange={edit} error={errors.date_from} />
