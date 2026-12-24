@@ -88,6 +88,8 @@ export default function AppLayout() {
           <NavLink to="/app/admin" onClick={() => setMenuOpen(false)}>Администратор</NavLink>}
         {import.meta.env.GYMTRACKER_GROUPS &&
           <NavLink to="/app/groups" onClick={() => setMenuOpen(false)}>Группы</NavLink>}
+        {import.meta.env.GYMTRACKER_AI &&
+          <NavLink to="/app/assistant" onClick={() => setMenuOpen(false)}>AI-помощник</NavLink>}
       </nav>
       <main className="workspace">
         {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}

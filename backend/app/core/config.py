@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     app_tz: str = "Europe/Moscow"
     features: str = ""
     ai_enabled: bool = False
+    ai_api_url: str = ""
+    ai_api_key: SecretStr = Field(default=SecretStr(""), repr=False)
+    ai_model: str = ""
 
     def feature_enabled(self, name: str) -> bool:
         return name in (part.strip() for part in self.features.split(","))

@@ -58,9 +58,17 @@ def test_at16_both_filters_reload_details_and_independent_reset(site, screen):
     expect(page.get_by_label("Дата начала")).to_have_value("2026-10-10")
     expect(page.get_by_label("Дата окончания")).to_have_value("2026-10-11")
     history_rows(page).get_by_role("radio").check()
-    click(page, "Открыть тренировку")
+    # The return link is already available while the selected workout is loading.
+    detail = site + "/api/v1/workouts/" + str(middle)
+    deferred = []
+    page.route(detail, lambda route: deferred.append(route))
+    with page.expect_request(detail):
+        click(page, "Открыть тренировку")
     expect(page).to_have_url(url + "/" + str(middle))
+    expect(page.get_by_text("Загружаем…")).to_be_visible()
     page.get_by_role("link", name="Вернуться к истории").click()
+    assert deferred
+    page.unroute(detail)
     expect(page).to_have_url(filtered)
     dates(page, "10")
     expect(history_rows(page).get_by_role("radio")).to_be_checked()

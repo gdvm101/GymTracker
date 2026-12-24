@@ -28,6 +28,7 @@ ERRORS = {
     "DATABASE_ERROR": (500, "Не удалось выполнить операцию с базой данных."),
     "INTERNAL_ERROR": (500, "Не удалось обработать запрос."),
     "STORAGE_UNAVAILABLE": (503, "База данных временно недоступна."),
+    "AI_UNAVAILABLE": (503, "AI-помощник временно недоступен. Попробуйте ещё раз позже."),
 }
 
 HTTP_CODES = {
@@ -80,6 +81,11 @@ def normalize_error(exc: Exception) -> ErrorDTO:
             code = "INVALID_INPUT"
             path = first.get("loc", ())
             parts = path[1:] if path and path[0] in {"body", "query", "path", "header", "cookie"} else path
+            # A discriminated union adds its selected variant to the path, outside the JSON object.
+            if first.get("type") in {"union_tag_invalid", "union_tag_not_found"}:
+                parts = ("mode",)
+            elif len(parts) > 1 and isinstance(exc.body, dict) and parts[0] == exc.body.get("mode"):
+                parts = parts[1:]
             field = ".".join(str(part) for part in parts) or (str(path[0]) if path else "body")
     elif isinstance(exc, db_errors.SQLAlchemyError):
         code = database_code(exc)
