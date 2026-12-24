@@ -154,7 +154,7 @@ def test_history_and_catalogue_retry_separately_and_ignore_old_response(site, sc
 @pytest.mark.parametrize("site", ["history_filters,workout_edit,workout_delete"], indirect=True)
 def test_edit_and_delete_return_to_current_filters(site, screen):
     page, _ = screen
-    seed(page, site)
+    middle = seed(page, site)
     filtered = site + "/app/workouts?exercise_id=10"
     page.goto(filtered)
     dates(page, "10", "09")
@@ -162,9 +162,24 @@ def test_edit_and_delete_return_to_current_filters(site, screen):
     click(page, "Открыть тренировку")
     page.get_by_role("link", name="Редактировать").click()
     page.get_by_label("Дата тренировки").fill("2026-10-08")
-    click(page, "Сохранить тренировку")
+    # Return before the details GET completes, while the saved workout is still loading.
+    url = site + "/api/v1/workouts/" + str(middle)
+    deferred = []
+
+    def slow_get(route):
+        if route.request.method == "GET":
+            deferred.append(route)
+        else:
+            route.continue_()
+
+    page.route(url, slow_get)
+    with page.expect_request(lambda r: r.url == url and r.method == "GET"):
+        click(page, "Сохранить тренировку")
+    expect(page.get_by_text("Загружаем…")).to_be_visible()
     page.get_by_role("link", name="Вернуться к истории").click()
     expect(page).to_have_url(filtered)
+    assert deferred
+    page.unroute(url)
     dates(page, "09", "08")
     expect(history_rows(page).last.get_by_role("radio")).to_be_checked()
     click(page, "Открыть тренировку")

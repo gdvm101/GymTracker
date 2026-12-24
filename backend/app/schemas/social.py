@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, NonNegativeInt, StringConstraints
+from pydantic import AwareDatetime, BaseModel, NonNegativeInt, PositiveInt, StringConstraints
 
 from app.schemas.common import InputDTO, RecordId
 
@@ -47,3 +47,20 @@ class FriendRequestDTO(BaseModel):
     sender: PublicUserDTO
     recipient_id: RecordId
     status: Literal["pending", "accepted", "rejected"]
+
+
+class GroupInputDTO(InputDTO):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120,
+                                           pattern=r"^[^\x00]+$")]
+
+
+class GroupDTO(BaseModel):
+    id: RecordId
+    name: str
+    joined: bool
+
+
+class RankingDTO(BaseModel):
+    place: PositiveInt
+    user: PublicUserDTO
+    workout_count: NonNegativeInt

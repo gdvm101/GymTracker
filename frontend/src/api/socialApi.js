@@ -14,11 +14,11 @@ export async function listAwards(signal) {
   return awards;
 }
 
-function isId(value) {
+export function isId(value) {
   return Number.isSafeInteger(value) && value > 0;
 }
 
-function isPerson(person) {
+export function isPerson(person) {
   return isId(person?.id) && typeof person.name === "string";
 }
 
@@ -26,7 +26,7 @@ function isRequest(item, status) {
   return isId(item?.id) && isPerson(item.sender) && isId(item.recipient_id) && item.status === status;
 }
 
-function checkedList(items, valid) {
+export function checkedList(items, valid) {
   if (!Array.isArray(items) || !items.every(valid)) {
     throw new ApiError(200, "INVALID_RESPONSE", "Не удалось прочитать список. Повторите загрузку.");
   }

@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.GYMTRACKER_ACHIEVEMENTS": enabled.includes("achievements"),
       "import.meta.env.GYMTRACKER_PROFILE_PROGRESS": enabled.includes("profile_progress"),
       "import.meta.env.GYMTRACKER_FRIENDS": enabled.includes("friends"),
+      "import.meta.env.GYMTRACKER_GROUPS": enabled.includes("groups"),
       "import.meta.env.GYMTRACKER_PRIVACY": enabled.includes("privacy"),
       "import.meta.env.GYMTRACKER_ADMIN": enabled.includes("admin"),
       "import.meta.env.GYMTRACKER_EXERCISE_SEARCH": enabled.includes("exercise_search"),

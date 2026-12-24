@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from contextlib import contextmanager
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
@@ -9,6 +10,17 @@ from app.core.config import get_settings
 
 # SQLAlchemy Session implements begin(), commit() and rollback().
 UnitOfWork = Session
+
+
+@contextmanager
+def transaction(db: Session) -> Iterator[None]:
+    # Session validation has already opened this request's transaction.
+    try:
+        yield
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def make_engine(url: str, *, schema: str | None = None) -> Engine:

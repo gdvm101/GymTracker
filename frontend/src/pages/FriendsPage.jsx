@@ -3,14 +3,11 @@ import { Link, useOutletContext } from "react-router-dom";
 import { decideRequest, getFriendProfile, listFriends, listRequests, removeFriend, searchUsers, sendRequest } from "../api/socialApi.js";
 import useApiRead from "../api/useApiRead.js";
 import { useSession } from "../app/SessionProvider.jsx";
+import { displayName } from "../app/person.js";
 import { formatWeight } from "../app/weight.js";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import ReadStatus from "../components/ReadStatus.jsx";
 import useModalDialog from "../components/useModalDialog.js";
-
-function displayName(person) {
-  return person.name.trim() || "Пользователь №" + person.id;
-}
 
 function FriendMetrics({ profile }) {
   const showWeight = Object.hasOwn(profile, "current_weight");

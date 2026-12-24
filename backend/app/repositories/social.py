@@ -1,11 +1,12 @@
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import and_, case, delete, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Profile, User, UserSettings
-from app.db.models_social import FriendLink, UserAchievement
+from app.db.models_social import FriendLink, GroupMember, TrainingGroup, UserAchievement
 from app.repositories.training import TrainingRepository
 from app.repositories.users import UsersRepository
+from app.schemas.statistics import DateRangeDTO
 
 
 class SocialRepository:
@@ -64,6 +65,52 @@ class SocialRepository:
                                       case((UserSettings.show_weight_to_friends, weight)).label("current_weight"),
                                       case((UserSettings.show_stats_to_friends, count)).label("workout_count")))
         return self.db.execute(statement).mappings().one_or_none()
+
+    def list_groups(self, user_id: int):
+        membership = and_(GroupMember.group_id == TrainingGroup.id, GroupMember.user_id == user_id)
+        statement = (select(TrainingGroup.id, TrainingGroup.name, GroupMember.user_id.is_not(None).label("joined"))
+                     .outerjoin(GroupMember, membership).order_by(TrainingGroup.id.desc()))
+        return self.db.execute(statement).mappings().all()
+
+    def insert_group_with_owner(self, name: str, user_id: int) -> TrainingGroup:
+        group = TrainingGroup(name=name, created_by=user_id)
+        self.db.add(group)
+        self.db.flush()
+        self.db.add(GroupMember(group_id=group.id, user_id=user_id))
+        return group
+
+    def group_exists(self, group_id: int) -> bool:
+        return self.db.get(TrainingGroup, group_id) is not None
+
+    def add_member(self, group_id: int, user_id: int) -> None:
+        statement = (insert(GroupMember).values(group_id=group_id, user_id=user_id)
+                     .on_conflict_do_nothing(index_elements=[GroupMember.group_id, GroupMember.user_id]))
+        self.db.execute(statement)
+
+    def remove_member(self, group_id: int, user_id: int) -> None:
+        self.db.execute(delete(GroupMember).where(GroupMember.group_id == group_id, GroupMember.user_id == user_id))
+
+    def list_members(self, group_id: int, user_id: int, *, period: DateRangeDTO | None = None,
+                     include_friends: bool = False):
+        # Check access and read the permitted names and counts in a single database snapshot.
+        viewer = (select(GroupMember.user_id).join(User, User.id == GroupMember.user_id)
+                  .where(GroupMember.group_id == group_id, GroupMember.user_id == user_id,
+                         User.is_blocked.is_(False)).correlate(None).exists())
+        statement = (select(User.id, Profile.name).select_from(GroupMember)
+                     .join(User, User.id == GroupMember.user_id).join(Profile, Profile.user_id == User.id)
+                     .where(GroupMember.group_id == group_id, User.is_blocked.is_(False), viewer))
+        if period is None:
+            statement = statement.order_by(Profile.name, User.id)
+        else:
+            visible = User.id == user_id
+            if include_friends:
+                friends = (self._friends(user_id).with_only_columns(User.id)
+                           .join(UserSettings, UserSettings.user_id == User.id)
+                           .where(UserSettings.show_stats_to_friends.is_(True)).correlate(None))
+                visible = or_(visible, User.id.in_(friends))
+            count = TrainingRepository.workout_count_query(User.id, period.date_from, period.date_to)
+            statement = statement.where(visible).add_columns(count.scalar_subquery().label("workout_count"))
+        return self.db.execute(statement).mappings().all()
 
     def list_awards(self, user_id: int):
         statement = (select(UserAchievement).where(UserAchievement.user_id == user_id)
