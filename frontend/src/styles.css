@@ -55,7 +55,7 @@ button:disabled { cursor: default; }
 .panel, .metric { min-width: 0; padding: clamp(20px, 2.4vw, 32px); background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .panel h1, .section-title h1 { font-size: clamp(1.8rem, 3.3vw, 2.65rem); line-height: 1.12; letter-spacing: -.045em; }
 .panel h2, .feature-strip h2, .how h2 { font-size: 1.25rem; }
-.muted, .section-title p, .quick p, .empty { color: var(--muted); line-height: 1.55; }
+.muted, .section-title > p, .quick p, .empty { color: var(--muted); line-height: 1.55; }
 .footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .gate { margin: auto; padding: 40px 18px; }
 .missing { margin: 30px auto; width: min(95%, 610px); }
@@ -76,10 +76,10 @@ button:disabled { cursor: default; }
 
 /* Account forms */
 .auth-main { flex: 1; width: min(460px, calc(100% - 36px)); margin: clamp(36px, 7vh, 74px) auto; }
-.remember-choice { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; }
-.remember-choice input { width: 18px; height: 18px; accent-color: var(--forest); }
 .auth-card { padding: clamp(24px, 4vw, 38px); }
 .auth-card .muted { margin: 10px 0 26px; }
+.remember-me { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 32px; margin: -4px 0 16px; font-size: .94rem; cursor: pointer; }
+.remember-me input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--forest); cursor: pointer; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .field { margin: 0 0 18px; min-width: 0; }
 .field label { display: block; margin-bottom: 7px; color: var(--ink); font-weight: 630; font-size: .93rem; }
@@ -107,7 +107,7 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: #a53635; }
 .side-nav a.active { background: #e0ecd4; color: #1e4c35; }
 .workspace { min-width: 0; padding-block: 34px 55px; }
 .section-title { margin-bottom: 24px; }
-.section-title p { margin: 6px 0 0; }
+.section-title > p { margin: 6px 0 0; }
 .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
 .metric { padding: clamp(14px, 2vw, 23px); }
 .metric:first-child { background: #e9f3e1; border-color: #c9dbc1; }
@@ -194,11 +194,11 @@ dialog p { line-height: 1.5; color: var(--muted); }
 .list-actions, .quick-links { margin-top: 20px; }
 .program-notice { overflow-wrap: anywhere; }
 .program-hint { margin: 14px 0 0; font-size: .9rem; }
-button.delete-program { color: #962e2e; border-color: #d7aaaa; }
-button.delete-program:hover:enabled { color: #822323; background: #fff3f3; }
+button.delete-action { color: #962e2e; border-color: #d7aaaa; }
+button.delete-action:hover:enabled { color: #822323; background: #fff3f3; }
 @media (max-width: 460px) {
-  .list-actions:has(.delete-program) { gap: 8px; }
-  .list-actions:has(.delete-program) > button { flex: 1; padding-inline: 8px; }
+  .list-actions:has(.delete-action) { gap: 8px; }
+  .list-actions:has(.delete-action) > button { flex: 1; padding-inline: 8px; }
 }
 .quick-links { display: grid; justify-items: start; gap: 14px; }
 .catalogue-table th:first-child { width: 30%; }
@@ -294,11 +294,14 @@ tr[data-selected=true] { background: #ecf4e7; }
 .set-row .remove-set { align-self: end; font-size: .84rem; }
 .add-workout-exercise { margin-top: 2px; }
 .weight-note { margin: 14px 0 0; font-size: .88rem; }
+.history-filters { margin-bottom: 16px; }
+.history-filters .period-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+.history-filters .period-controls .field { flex: 1 1 13rem; }
+.history-filters .period-controls .field + .field { flex: 2 1 16rem; }
+.history-filters .chart-period button { min-height: 46px; }
+.history-filters .period-controls button:disabled { color: var(--muted); background: #f6f7f2; }
 .history-table tbody tr { cursor: pointer; }
 .history-table td { padding-block: 13px; }
-.history-filters { display: grid; gap: 16px; margin-bottom: 20px; }
-.history-filters .field { min-width: 0; margin: 0; }
-.history-filters select { max-width: 100%; }
 .history-table .radio-name { white-space: nowrap; }
 .history-comment, .session-comment, .workout-detail h2, .verification li { overflow-wrap: anywhere; }
 .history-comment, .session-comment { white-space: pre-wrap; }
@@ -332,7 +335,7 @@ tr[data-selected=true] { background: #ecf4e7; }
 .stats-volume output strong { font-size: 1.65rem; }
 .stats-volume output span { white-space: nowrap; }
 .progress-all { margin-top: 22px; }
-.chart-period > .field { max-width: 19rem; }
+.stats-period-results .period-controls { max-width: 19rem; }
 .chart-period .field { margin-bottom: 0; }
 .chart-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: start; margin-top: 14px; }
 .chart-dates button { margin-top: 25px; min-height: 43px; }
@@ -365,7 +368,7 @@ tr[data-selected=true] { background: #ecf4e7; }
 @media (max-width: 450px) {
   .stats-controls:has([aria-controls="training-volume"]) .stats-choice { flex-basis: 100%; }
   .stats-controls:has([aria-controls="training-volume"]) button { flex: 1 1 auto; }
-  .chart-period > .field { max-width: none; }
+  .stats-period-results .period-controls { max-width: none; }
   .chart-dates { grid-template-columns: minmax(0,1fr); }
 }
 

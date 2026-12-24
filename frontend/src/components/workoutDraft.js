@@ -4,18 +4,20 @@ export function emptyWorkout() {
   return { date: todayISO(), comment: "", exercises: [] };
 }
 
-export function draftFromWorkout(workout) {
+export function makeWorkoutDraft(workout) {
   return {
     date: workout.date,
     comment: workout.comment ?? "",
     exercises: workout.exercises.map(entry => ({
-      key: "exercise-" + entry.id,
+      key: "saved-" + entry.id,
       exercise_id: entry.exercise_id,
       name: entry.exercise_name,
+      position: entry.position,
       sets: entry.sets.map(row => ({
-        key: "set-" + row.id,
+        key: "saved-" + row.id,
+        set_number: row.set_number,
         repetitions: String(row.repetitions),
-        weight: String(row.weight),
+        weight: String(row.weight).replace(".", ","),
       })),
     })),
   };
@@ -44,9 +46,18 @@ export function toWorkoutPayload(draft) {
       } else if ((kg.split(".")[1] ?? "").replace(/0+$/, "").length > 2) {
         errors[path + ".weight"] = "Допускается до двух знаков после запятой.";
       }
-      return { set_number: j + 1, repetitions, weight };
+      return { set_number: row.set_number ?? j + 1, repetitions, weight };
     });
-    return { exercise_id: item.exercise_id, position: i + 1, sets };
+    return { exercise_id: item.exercise_id, position: item.position ?? i + 1, sets };
   });
   return { errors, payload: { date: draft.date, comment: draft.comment.trim() || null, exercises } };
+}
+
+export function toWorkoutPatch(draft, initial) {
+  const { errors, payload } = toWorkoutPayload(draft);
+  const original = toWorkoutPayload(initial).payload;
+  if (payload.date === original.date) delete payload.date;
+  if (payload.comment === original.comment) delete payload.comment;
+  if (JSON.stringify(payload.exercises) === JSON.stringify(original.exercises)) delete payload.exercises;
+  return { errors, payload };
 }
