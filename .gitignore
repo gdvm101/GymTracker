@@ -6,3 +6,11 @@ frontend/node_modules/
 frontend/dist/
 frontend/.env.local
 *.py[cod]
+.env
+.env.*
+!.env.example
+/data/
+assistant.txt
+db.key
+playwright-report/
+test-results/

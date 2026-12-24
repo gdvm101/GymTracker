@@ -476,3 +476,8 @@ tr[data-selected=true] { background: #ecf4e7; }
   .admin-title h1 { font-size: min(1.8rem, 7.6vw); }
   .accounts-header button { width: 100%; }
 }
+
+.create-account { max-width: 460px; margin-top: 20px; }
+@media (max-width: 590px) {
+  .accounts-header .button-row { width: 100%; }
+}

@@ -14,6 +14,6 @@ export default function GuestLayout() {
       </div>
     </header>
     <Outlet />
-    <footer className="container footer"><span>Учебный проект ПетрГУ</span><Link to="/status">Состояние подключения</Link></footer>
+    <footer className="container footer"><span>GymTracker</span><Link to="/status">Состояние подключения</Link></footer>
   </div>;
 }

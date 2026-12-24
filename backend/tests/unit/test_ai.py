@@ -50,6 +50,27 @@ def test_ut17_answer_is_plain_text():
     assert normalize_response({"choices": [{"message": {"content": " Готово "}}]}) == "Готово"
 
 
+def test_ai_timeout_default_and_validation(monkeypatch):
+    monkeypatch.delenv("AI_TIMEOUT_SECONDS", raising=False)
+    options = dict(_env_file=None, database_url="postgresql://localhost/test")
+    assert Settings(**options).ai_timeout_seconds == 120
+    with pytest.raises(ValidationError):
+        Settings(**options, ai_timeout_seconds=0)
+
+
+def test_ai_deadline_stops_a_provider_that_never_replies():
+    async def hold(request):
+        await anyio.sleep(3)
+        pytest.fail("Истёк общий срок ожидания")
+
+    settings = Settings(_env_file=None, database_url="postgresql://localhost/test",
+                        ai_enabled=True, ai_api_url="https://provider.invalid", ai_api_key="test-key",
+                        ai_model="test", ai_timeout_seconds=1)
+    adapter = AIAdapter(settings, httpx.MockTransport(hold))
+    with pytest.raises(DomainError, match="AI_UNAVAILABLE"):
+        anyio.run(adapter.generate, "text", "Вопрос")
+
+
 @pytest.mark.parametrize("payload", [
     None, [], {}, {"choices": []}, {"choices": [None]}, {"choices": [{"message": {}}]},
     {"choices": [{"message": {"content": "  \n "}}]}, {"choices": [{"message": {"content": ["текст"]}}]},
