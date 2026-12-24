@@ -48,7 +48,7 @@ class AuthService:
         expires = now + timedelta(hours=get_settings().session_ttl_hours)
         row = self.users.insert_session(user.id, security.hash_session_token(raw), now, expires)
         result = LoginResult(UserPublic.model_validate(user), security.encode_token(raw),
-                             security.make_csrf(raw, row.id), expires)
+                             security.make_csrf(raw, row.id), expires, persistent=dto.remember_me)
         self.db.commit()
         return result
 

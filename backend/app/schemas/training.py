@@ -2,7 +2,10 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError, WithJsonSchema, field_validator, model_validator
+from pydantic import (
+    AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, ValidationError,
+    WithJsonSchema, field_validator, model_validator,
+)
 
 from app.schemas.common import CalendarDate, InputDTO, RecordId, json_decimal
 from app.schemas.social import AchievementDTO
@@ -11,6 +14,10 @@ from app.schemas.statistics import DateRangeDTO, RecordDTO
 
 class BaseListQuery(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class WorkoutFiltersDTO(DateRangeDTO):
+    exercise_id: RecordId | None = None
 
 
 class ExerciseSearchQuery(BaseListQuery):
@@ -189,22 +196,15 @@ class WorkoutExerciseInput(InputDTO):
 
 
 WorkoutComment = Annotated[str, StringConstraints(pattern=r"^[^\x00]*$")]
-WorkoutEntries = Annotated[list[WorkoutExerciseInput], Field(min_length=1)]
+WorkoutExercises = Annotated[
+    list[WorkoutExerciseInput], Field(min_length=1), AfterValidator(lambda items: distinct_numbers(items, "position")),
+]
 
 
 class WorkoutCreateDTO(InputDTO):
     date: CalendarDate
     comment: WorkoutComment | None = None
-    exercises: WorkoutEntries
-
-    @field_validator("exercises")
-    @classmethod
-    def unique_positions(cls, items):
-        return distinct_numbers(items, "position")
-
-
-class WorkoutFiltersDTO(DateRangeDTO):
-    exercise_id: RecordId | None = None
+    exercises: WorkoutExercises
 
 
 class WorkoutPatchDTO(InputDTO):
@@ -212,13 +212,9 @@ class WorkoutPatchDTO(InputDTO):
     date: Annotated[CalendarDate | None, BeforeValidator(require_value, json_schema_input_type=CalendarDate)] = Field(
         default_factory=lambda: None)
     comment: WorkoutComment | None = None
-    exercises: Annotated[WorkoutEntries | None, BeforeValidator(require_value, json_schema_input_type=WorkoutEntries)] = Field(
-        default_factory=lambda: None)
-
-    @field_validator("exercises")
-    @classmethod
-    def unique_positions(cls, items):
-        return distinct_numbers(items, "position")
+    exercises: Annotated[
+        WorkoutExercises | None, BeforeValidator(require_value, json_schema_input_type=WorkoutExercises),
+    ] = Field(default_factory=lambda: None)
 
     @model_validator(mode="after")
     def require_changes(self):

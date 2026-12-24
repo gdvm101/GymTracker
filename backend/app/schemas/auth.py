@@ -41,7 +41,7 @@ class LoginDTO(Credentials):
 
     @field_validator("remember_me")
     @classmethod
-    def check_remember_option(cls, value: bool) -> bool:
+    def check_remember_me(cls, value: bool) -> bool:
         if value and not get_settings().feature_enabled("remember_me"):
             raise ValueError("Постоянный вход относится к расширению remember_me")
         return value
@@ -150,3 +150,4 @@ class LoginResult:
     session_token: str = dataclass_field(repr=False)
     csrf_token: str = dataclass_field(repr=False)
     expires_at: datetime
+    persistent: bool = False
