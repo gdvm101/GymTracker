@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="11" time="256.237" timestamp="2026-12-24T14:05:08.095460+03:00"><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-mobile]" time="18.729" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[firefox-wide-program_delete]" time="23.307" /><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-mobile]" time="19.715" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[firefox-mobile-workout_delete]" time="27.081" /><testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[chromium-mobile-remember_me]" time="20.918" /><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-mobile-expanded]" time="13.529"><failure message="playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;) resolved to 2 elements:&#10;    1) &lt;select id=&quot;chart-period&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Период&quot;, exact=True)&#10;    2) &lt;select id=&quot;history-exercise&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Упражнение&quot;)&#10;&#10;Call log:&#10;  - waiting for get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;)">tests/browser/test_history_flow.py:61: in test_at16_combine_filters_and_clear_each
+    expect(history_rows(page)).to_have_count(3)
+tests/browser/test_charts_flow.py:37: in set_range
+    form.get_by_role("combobox").select_option(label="Свой период")
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:20069: in select_option
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_locator.py:633: in select_option
+    return await self._frame.select_option(
+&lt;site-packages&gt;/playwright/_impl/_frame.py:814: in select_option
+    return await self._channel.send("selectOption", self._timeout, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role("form", name="Выбор периода").get_by_role("combobox") resolved to 2 elements:
+E       1) &lt;select id="chart-period"&gt;…&lt;/select&gt; aka get_by_label("Период", exact=True)
+E       2) &lt;select id="history-exercise"&gt;…&lt;/select&gt; aka get_by_label("Упражнение")
+E   
+E   Call log:
+E     - waiting for get_by_role("form", name="Выбор периода").get_by_role("combobox")</failure></testcase><testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[firefox-wide-remember_me]" time="43.287" /><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-wide-expanded]" time="21.589"><failure message="playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;) resolved to 2 elements:&#10;    1) &lt;select id=&quot;chart-period&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Период&quot;, exact=True)&#10;    2) &lt;select id=&quot;history-exercise&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Упражнение&quot;)&#10;&#10;Call log:&#10;  - waiting for get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;)">tests/browser/test_history_flow.py:61: in test_at16_combine_filters_and_clear_each
+    expect(history_rows(page)).to_have_count(3)
+tests/browser/test_charts_flow.py:37: in set_range
+    form.get_by_role("combobox").select_option(label="Свой период")
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:20069: in select_option
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_locator.py:633: in select_option
+    return await self._frame.select_option(
+&lt;site-packages&gt;/playwright/_impl/_frame.py:814: in select_option
+    return await self._channel.send("selectOption", self._timeout, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role("form", name="Выбор периода").get_by_role("combobox") resolved to 2 elements:
+E       1) &lt;select id="chart-period"&gt;…&lt;/select&gt; aka get_by_label("Период", exact=True)
+E       2) &lt;select id="history-exercise"&gt;…&lt;/select&gt; aka get_by_label("Упражнение")
+E   
+E   Call log:
+E     - waiting for get_by_role("form", name="Выбор периода").get_by_role("combobox")</failure></testcase><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-mobile-expanded]" time="21.138"><failure message="playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;) resolved to 2 elements:&#10;    1) &lt;select id=&quot;chart-period&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Период&quot;, exact=True)&#10;    2) &lt;select id=&quot;history-exercise&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Упражнение&quot;)&#10;&#10;Call log:&#10;  - waiting for get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;)">tests/browser/test_history_flow.py:61: in test_at16_combine_filters_and_clear_each
+    expect(history_rows(page)).to_have_count(3)
+tests/browser/test_charts_flow.py:37: in set_range
+    form.get_by_role("combobox").select_option(label="Свой период")
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:20069: in select_option
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_locator.py:633: in select_option
+    return await self._frame.select_option(
+&lt;site-packages&gt;/playwright/_impl/_frame.py:814: in select_option
+    return await self._channel.send("selectOption", self._timeout, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role("form", name="Выбор периода").get_by_role("combobox") resolved to 2 elements:
+E       1) &lt;select id="chart-period"&gt;…&lt;/select&gt; aka get_by_label("Период", exact=True)
+E       2) &lt;select id="history-exercise"&gt;…&lt;/select&gt; aka get_by_label("Упражнение")
+E   
+E   Call log:
+E     - waiting for get_by_role("form", name="Выбор периода").get_by_role("combobox")</failure></testcase><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-wide-expanded]" time="16.186"><failure message="playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;) resolved to 2 elements:&#10;    1) &lt;select id=&quot;chart-period&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Период&quot;, exact=True)&#10;    2) &lt;select id=&quot;history-exercise&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Упражнение&quot;)&#10;&#10;Call log:&#10;  - waiting for get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;)">tests/browser/test_history_flow.py:61: in test_at16_combine_filters_and_clear_each
+    expect(history_rows(page)).to_have_count(3)
+tests/browser/test_charts_flow.py:37: in set_range
+    form.get_by_role("combobox").select_option(label="Свой период")
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:20069: in select_option
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_locator.py:633: in select_option
+    return await self._frame.select_option(
+&lt;site-packages&gt;/playwright/_impl/_frame.py:814: in select_option
+    return await self._channel.send("selectOption", self._timeout, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role("form", name="Выбор периода").get_by_role("combobox") resolved to 2 elements:
+E       1) &lt;select id="chart-period"&gt;…&lt;/select&gt; aka get_by_label("Период", exact=True)
+E       2) &lt;select id="history-exercise"&gt;…&lt;/select&gt; aka get_by_label("Упражнение")
+E   
+E   Call log:
+E     - waiting for get_by_role("form", name="Выбор периода").get_by_role("combobox")</failure></testcase><testcase classname="tests.browser.test_ai_flow" name="test_at25_three_modes_text_only_and_unchanged_diary[firefox-wide-True]" time="28.057" /></testsuite></testsuites>

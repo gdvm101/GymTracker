@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="4" failures="0" skipped="0" tests="4" time="20.317" timestamp="2026-12-24T14:14:56.683218+03:00"><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-mobile-expanded]" time="4.878"><error message="failed on setup with &quot;playwright._impl._errors.Error: BrowserType.launch: Failed to launch chromium because executable doesn't exist at &lt;browser-cache&gt;/chromium&quot;">tests/browser/conftest.py:102: in screen
+    with engine.launch(**options) as browser:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:16702: in launch
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_browser_type.py:97: in launch
+    await self._channel.send(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: BrowserType.launch: Failed to launch chromium because executable doesn't exist at &lt;browser-cache&gt;/chromium</error></testcase><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-wide-expanded]" time="5.189"><error message="failed on setup with &quot;playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at &lt;browser-cache&gt;/firefox-1538/firefox/firefox&#10;╔════════════════════════════════════════════════════════════╗&#10;║ Looks like Playwright was just installed or updated.       ║&#10;║ Please run the following command to download new browsers: ║&#10;║                                                            ║&#10;║     playwright install                                     ║&#10;║                                                            ║&#10;║ &lt;3 Playwright Team                                         ║&#10;╚════════════════════════════════════════════════════════════╝&quot;">tests/browser/conftest.py:102: in screen
+    with engine.launch(**options) as browser:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:16702: in launch
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_browser_type.py:97: in launch
+    await self._channel.send(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at &lt;browser-cache&gt;/firefox-1538/firefox/firefox
+E   ╔════════════════════════════════════════════════════════════╗
+E   ║ Looks like Playwright was just installed or updated.       ║
+E   ║ Please run the following command to download new browsers: ║
+E   ║                                                            ║
+E   ║     playwright install                                     ║
+E   ║                                                            ║
+E   ║ &lt;3 Playwright Team                                         ║
+E   ╚════════════════════════════════════════════════════════════╝</error></testcase><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-mobile-expanded]" time="3.900"><error message="failed on setup with &quot;playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at &lt;browser-cache&gt;/firefox-1538/firefox/firefox&#10;╔════════════════════════════════════════════════════════════╗&#10;║ Looks like Playwright was just installed or updated.       ║&#10;║ Please run the following command to download new browsers: ║&#10;║                                                            ║&#10;║     playwright install                                     ║&#10;║                                                            ║&#10;║ &lt;3 Playwright Team                                         ║&#10;╚════════════════════════════════════════════════════════════╝&quot;">tests/browser/conftest.py:102: in screen
+    with engine.launch(**options) as browser:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:16702: in launch
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_browser_type.py:97: in launch
+    await self._channel.send(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: BrowserType.launch: Executable doesn't exist at &lt;browser-cache&gt;/firefox-1538/firefox/firefox
+E   ╔════════════════════════════════════════════════════════════╗
+E   ║ Looks like Playwright was just installed or updated.       ║
+E   ║ Please run the following command to download new browsers: ║
+E   ║                                                            ║
+E   ║     playwright install                                     ║
+E   ║                                                            ║
+E   ║ &lt;3 Playwright Team                                         ║
+E   ╚════════════════════════════════════════════════════════════╝</error></testcase><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-wide-expanded]" time="4.360"><error message="failed on setup with &quot;playwright._impl._errors.Error: BrowserType.launch: Failed to launch chromium because executable doesn't exist at &lt;browser-cache&gt;/chromium&quot;">tests/browser/conftest.py:102: in screen
+    with engine.launch(**options) as browser:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:16702: in launch
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_browser_type.py:97: in launch
+    await self._channel.send(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: BrowserType.launch: Failed to launch chromium because executable doesn't exist at &lt;browser-cache&gt;/chromium</error></testcase></testsuite></testsuites>

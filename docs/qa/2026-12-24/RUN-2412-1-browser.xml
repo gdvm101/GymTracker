@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="15" skipped="0" tests="16" time="278.761" timestamp="2026-12-24T13:29:40.584534+03:00"><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-wide]" time="54.679"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-wide]" time="55.396"><failure message="AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280&#10;assert 2779 &lt;= 1280">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280
+E   assert 2779 &lt;= 1280</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-wide]" time="84.009"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-wide]" time="83.964"><failure message="AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280&#10;assert 2779 &lt;= 1280">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2779, clientWidth=1280, viewport=1280
+E   assert 2779 &lt;= 1280</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-mobile]" time="39.770"><failure message="AssertionError: scrollWidth=2519, clientWidth=390, viewport=390&#10;assert 2519 &lt;= 390">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2519, clientWidth=390, viewport=390
+E   assert 2519 &lt;= 390</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-mobile]" time="40.891"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[chromium-wide-program_delete]" time="43.358"><failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    9 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       9 × locator resolved to 1 element
+E         - unexpected value "1"</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[chromium-mobile-program_delete]" time="43.186"><failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    9 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       9 × locator resolved to 1 element
+E         - unexpected value "1"</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-mobile]" time="62.076"><failure message="AssertionError: activeElement=BODY; expected=password&#10;assert 'BODY' == 'password'&#10;  &#10;  - password&#10;  + BODY">tests/browser/test_ui_regressions.py:37: in test_gt002_login_error_focus
+    assert active == 'password', f"activeElement={active}; expected=password"
+E   AssertionError: activeElement=BODY; expected=password
+E   assert 'BODY' == 'password'
+E     
+E     - password
+E     + BODY</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-mobile]" time="65.638"><failure message="AssertionError: scrollWidth=2519, clientWidth=390, viewport=390&#10;assert 2519 &lt;= 390">tests/browser/test_ui_regressions.py:19: in test_gt001_program_title_fits_viewport
+    assert document_width &lt;= viewport, f"scrollWidth={document_width}, clientWidth={viewport}, viewport={width}"
+E   AssertionError: scrollWidth=2519, clientWidth=390, viewport=390
+E   assert 2519 &lt;= 390</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[chromium-wide-workout_delete]" time="42.235"><failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;    9 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E       9 × locator resolved to 1 element
+E         - unexpected value "1"</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[chromium-mobile-workout_delete]" time="41.868"><failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;    9 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E       9 × locator resolved to 1 element
+E         - unexpected value "1"</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[firefox-mobile-program_delete]" time="86.767"><failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    4 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       4 × locator resolved to 1 element
+E         - unexpected value "1"</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[firefox-wide-program_delete]" time="89.400"><failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;    2 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E       2 × locator resolved to 1 element
+E         - unexpected value "1"</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[firefox-wide-workout_delete]" time="17.884"><error message="failed on setup with &quot;RuntimeError: Тестовый стенд не ответил&quot;">tests/browser/conftest.py:77: in site
+    wait_ready(backend, api + "/api/v1/health")
+tests/browser/conftest.py:42: in wait_ready
+    raise RuntimeError("Тестовый стенд не ответил")
+E   RuntimeError: Тестовый стенд не ответил</error></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[firefox-mobile-workout_delete]" time="76.009"><failure message="AssertionError: Locator expected to have count '0'&#10;Actual value: 1 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 1000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;    6 × locator resolved to 1 element&#10;      - unexpected value &quot;1&quot;">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:18: in remove_and_reload
+    expect(notice).to_have_count(0, timeout=1000)
+E   AssertionError: Locator expected to have count '0'
+E   Actual value: 1 
+E   Call log:
+E     - Expect "to_have_count" with timeout 1000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E       6 × locator resolved to 1 element
+E         - unexpected value "1"</failure></testcase></testsuite></testsuites>
