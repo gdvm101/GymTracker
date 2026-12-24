@@ -9,7 +9,8 @@ from app.schemas.auth import AuthContext
 from app.schemas.training import (
     ExerciseDTO, ExerciseListDTO, ProgramCreateDTO, ProgramDTO, ProgramExerciseDTO, ProgramExerciseInput,
     ProgramExercisePatchDTO, ProgramListItemDTO, ProgramPatchDTO, WorkoutCreateDTO, WorkoutDTO,
-    WorkoutEntries, WorkoutExerciseDTO, WorkoutFiltersDTO, WorkoutListDTO, WorkoutPatchDTO, WorkoutSetDTO, workout_result_model,
+    WorkoutExerciseDTO, WorkoutExerciseInput, WorkoutFiltersDTO, WorkoutListDTO, WorkoutPatchDTO, WorkoutSetDTO,
+    workout_result_model,
 )
 from app.services.achievements_service import AchievementsService
 from app.services.statistics_service import StatisticsService
@@ -74,7 +75,7 @@ class TrainingService:
             raise DomainError("NOT_FOUND")
         return entry
 
-    def _check_entries(self, items: list[ProgramExerciseInput]):
+    def _check_entries(self, items: list[ProgramExerciseInput] | list[WorkoutExerciseInput]):
         known = self.repository.existing_exercises({item.exercise_id for item in items})
         positions = set()
         for index, item in enumerate(items):
@@ -154,54 +155,26 @@ class TrainingService:
             self.repository.remove_program_exercise(self._get_entry(program_id, entry_id))
             return self._saved_program(ctx, program_id)
 
-    def list_workouts(self, ctx: AuthContext, filters: WorkoutFiltersDTO) -> WorkoutListDTO:
-        if filters.exercise_id is not None and not self.repository.get_exercise(filters.exercise_id):
-            raise DomainError("NOT_FOUND", field="exercise_id")
+    def list_workouts(self, ctx: AuthContext, filters: WorkoutFiltersDTO | None = None) -> WorkoutListDTO:
+        if filters and filters.exercise_id is not None:
+            if filters.exercise_id not in self.repository.existing_exercises({filters.exercise_id}):
+                raise DomainError("NOT_FOUND", field="exercise_id")
         return WorkoutListDTO(items=self.repository.list_workouts(ctx.user_id, filters))
 
-    def _check_workout_exercises(self, exercises: WorkoutEntries):
-        available = self.repository.existing_exercises({item.exercise_id for item in exercises})
-        for index, item in enumerate(exercises):
-            if item.exercise_id not in available:
-                raise DomainError("NOT_FOUND", field=f"exercises.{index}.exercise_id")
-
-    def _lock_owner(self, ctx: AuthContext):
-        owner = UsersRepository(self.repository.db).lock_user(ctx.user_id)
+    def _lock_workout_owner(self, user_id: int):
+        owner = UsersRepository(self.repository.db).lock_user(user_id)
         if owner is None:
             raise DomainError("UNAUTHENTICATED")
         if owner.is_blocked:
             raise DomainError("ACCOUNT_BLOCKED")
 
-    def _lock_workout(self, ctx: AuthContext, workout_id: int):
-        self._lock_owner(ctx)
-        workout = self.repository.lock_workout(ctx.user_id, workout_id)
-        if workout is None:
-            raise DomainError("NOT_FOUND")
-        return workout
-
-    def update_workout(self, ctx: AuthContext, workout_id: int, patch: WorkoutPatchDTO) -> WorkoutDTO:
-        with self.repository.transaction():
-            workout = self._lock_workout(ctx, workout_id)
-            if patch.date is not None:
-                workout.date = patch.date
-            if "comment" in patch.model_fields_set:
-                workout.comment = patch.comment
-            if patch.exercises is not None:
-                self._check_workout_exercises(patch.exercises)
-                self.repository.replace_workout_exercises(workout_id, patch.exercises)
-            self.repository.flush()
-            return self.get_workout(ctx, workout_id)
-
-    def delete_workout(self, ctx: AuthContext, workout_id: int) -> None:
-        with self.repository.transaction():
-            self.repository.delete_workout(self._lock_workout(ctx, workout_id))
-
     def save_workout(self, ctx: AuthContext, dto: WorkoutCreateDTO, *, records: bool = False,
                      achievements: bool = False) -> WorkoutDTO:
         with self.repository.transaction():
-            self._check_workout_exercises(dto.exercises)
+            self._check_entries(dto.exercises)
             if records or achievements:
-                self._lock_owner(ctx)
+                # Serialize comparisons and milestone counts across sessions for the same athlete.
+                self._lock_workout_owner(ctx.user_id)
             extra = {}
             if records:
                 extra["new_records"] = StatisticsService(self.repository).find_new_records(ctx, dto)
@@ -212,6 +185,31 @@ class TrainingService:
                 extra["new_achievements"] = awards.award_for_workout(ctx.user_id, count)
             model = workout_result_model(records=records, achievements=achievements)
             return self._read_workout(ctx.user_id, workout_id, model, **extra)
+
+    def _lock_workout(self, ctx: AuthContext, workout_id: int):
+        self._lock_workout_owner(ctx.user_id)
+        workout = self.repository.lock_workout(ctx.user_id, workout_id)
+        if workout is None:
+            raise DomainError("NOT_FOUND")
+        return workout
+
+    def delete_workout(self, ctx: AuthContext, workout_id: int) -> None:
+        with self.repository.transaction():
+            workout = self._lock_workout(ctx, workout_id)
+            self.repository.delete_workout(workout)
+
+    def update_workout(self, ctx: AuthContext, workout_id: int, patch: WorkoutPatchDTO) -> WorkoutDTO:
+        with self.repository.transaction():
+            workout = self._lock_workout(ctx, workout_id)
+            if patch.exercises is not None:
+                self._check_entries(patch.exercises)
+                self.repository.replace_workout_exercises(workout.id, patch.exercises)
+            if patch.date is not None:
+                workout.date = patch.date
+            if "comment" in patch.model_fields_set:
+                workout.comment = patch.comment
+            self.repository.flush()
+            return self.get_workout(ctx, workout_id)
 
     def get_workout(self, ctx: AuthContext, workout_id: int) -> WorkoutDTO:
         return self._read_workout(ctx.user_id, workout_id, WorkoutDTO)

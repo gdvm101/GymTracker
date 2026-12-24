@@ -71,6 +71,18 @@ def test_h_login_only_issues_a_session_cookie():
         LoginDTO(**fields, remember_me=True)
 
 
+@pytest.mark.parametrize("feature_configuration", ["history_filters, remember_me"], indirect=True)
+def test_remember_me_is_optional_and_only_accepts_a_boolean_on_login():
+    fields = dict(email="a@example.test", password="Example1")
+    assert LoginDTO(**fields).remember_me is False
+    assert LoginDTO(**fields, remember_me=True).remember_me is True
+    for invalid in [1, "true", None]:
+        with pytest.raises(ValidationError):
+            LoginDTO(**fields, remember_me=invalid)
+    with pytest.raises(ValidationError):
+        RegisterDTO(**fields, remember_me=True)
+
+
 def test_ut_23_summary_scopes_count_to_current_user():
     repository = Mock()
     repository.count_workouts.side_effect = [2, 0]
