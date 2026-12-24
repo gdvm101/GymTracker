@@ -3,7 +3,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Profile, User, UserSettings
-from app.db.models_social import FriendLink, GroupMember, TrainingGroup, UserAchievement
+from app.db.models_social import FriendLink, GroupMember, Notification, TrainingGroup, UserAchievement
 from app.repositories.training import TrainingRepository
 from app.repositories.users import UsersRepository
 from app.schemas.statistics import DateRangeDTO
@@ -31,6 +31,20 @@ class SocialRepository:
         self.db.add(link)
         self.db.flush()
         return link
+
+    def insert_notification(self, user_id: int, kind: str, subject_id: str) -> None:
+        statement = (insert(Notification)
+                     .values(user_id=user_id, kind=kind, subject_id=subject_id, created_at=func.statement_timestamp())
+                     .on_conflict_do_nothing(index_elements=[
+                         Notification.user_id, Notification.kind, Notification.subject_id,
+                     ]))
+        self.db.execute(statement)
+
+    def list_notifications(self, user_id: int, kinds: tuple[str, ...]):
+        statement = (select(Notification)
+                     .where(Notification.user_id == user_id, Notification.kind.in_(kinds))
+                     .order_by(Notification.created_at.desc(), Notification.id.desc()))
+        return self.db.scalars(statement).all()
 
     def list_links(self, user_id: int, *, incoming: bool = False):
         if incoming:

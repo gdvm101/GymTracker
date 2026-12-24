@@ -12,6 +12,7 @@ from app.schemas.auth import AuthContext
 from app.schemas.social import (
     FriendDecisionDTO, FriendProfileDTO, FriendRequestDTO, FriendRequestInputDTO, PublicUserDTO, UserSearchMatch,
 )
+from app.services.notifications_service import NotificationsService
 
 
 def visible_metrics(row: Mapping) -> dict:
@@ -79,6 +80,7 @@ class SocialService:
                 self.db.delete(existing)
                 self.db.flush()
             link = self.social.insert_request(ctx.user_id, dto.recipient_id)
+            NotificationsService(self.social).record_event(link.recipient_id, "friend_request", str(link.id))
             return request_dto(link, names[ctx.user_id])
 
     def decide_request(self, ctx: AuthContext, request_id: int, dto: FriendDecisionDTO) -> FriendRequestDTO:

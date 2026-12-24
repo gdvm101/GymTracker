@@ -20,6 +20,7 @@ import WeightHistoryPage from "../pages/WeightHistoryPage.jsx";
 import FriendsPage from "../pages/FriendsPage.jsx";
 import GroupsPage from "../pages/GroupsPage.jsx";
 import AiPage from "../pages/AiPage.jsx";
+import NotificationsPage from "../pages/NotificationsPage.jsx";
 import AdminPage from "../pages/AdminPage.jsx";
 
 function MissingPage({ to }) {
@@ -55,6 +56,7 @@ const router = createBrowserRouter([{
         ...(import.meta.env.GYMTRACKER_FRIENDS ? [{ path: "friends", element: <FriendsPage /> }] : []),
         ...(import.meta.env.GYMTRACKER_GROUPS ? [{ path: "groups/:id?", element: <GroupsPage /> }] : []),
         ...(import.meta.env.GYMTRACKER_AI ? [{ path: "assistant", element: <AiPage /> }] : []),
+        ...(import.meta.env.GYMTRACKER_NOTIFICATIONS ? [{ path: "notifications", element: <NotificationsPage /> }] : []),
         ...(import.meta.env.GYMTRACKER_ADMIN ? [{ path: "admin", element: <AdminPage /> }] : []),
         { path: "*", element: <MissingPage to="/app" /> },
       ] },
