@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     ai_api_url: str = ""
     ai_api_key: SecretStr = Field(default=SecretStr(""), repr=False)
     ai_model: str = ""
+    ai_timeout_seconds: int = Field(default=120, gt=0)
 
     def feature_enabled(self, name: str) -> bool:
         return name in (part.strip() for part in self.features.split(","))

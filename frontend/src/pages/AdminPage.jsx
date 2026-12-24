@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { authApi } from "../api/authApi.js";
+import AccountForm from "../components/AccountForm.jsx";
 import { listUsers, setUserStatus } from "../api/adminApi.js";
 import { useSession } from "../app/SessionProvider.jsx";
 import AdminExercises from "../components/AdminExercises.jsx";
@@ -38,6 +40,7 @@ function AccountTable({ accounts, currentId, busy, onSelect }) {
 export default function AdminPage() {
   const { user, withSession, refresh } = useSession();
   const { setSaving } = useOutletContext();
+  const [adding, setAdding] = useState(false);
   const [accounts, setAccounts] = useState(null);
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -67,6 +70,32 @@ export default function AdminPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function addAccount(credentials) {
+    setBusy(true);
+    setSaving(true);
+    setProblem("");
+    setNotice("");
+    try {
+      const account = await authApi.register(credentials);
+      setAdding(false);
+      setNotice("Создан пользователь " + account.email + ".");
+      try {
+        await loadAccounts();
+      } catch (error) {
+        readFailed(error);
+      }
+    } finally {
+      setBusy(false);
+      setSaving(false);
+    }
+  }
+
+  function toggleAdding() {
+    setNotice("");
+    setProblem("");
+    setAdding(value => !value);
   }
 
   async function confirmStatus() {
@@ -111,14 +140,23 @@ export default function AdminPage() {
     <section className="panel admin-users" aria-labelledby="accounts-title" aria-busy={busy}>
       <div className="accounts-header">
         <h2 id="accounts-title">Пользователи</h2>
-        <button type="button" className={accounts ? "secondary" : ""} onClick={openList} disabled={busy}>
-          {accounts ? "Обновить список" : problem ? "Повторить" : "Открыть список"}
-        </button>
+        <div className="button-row">
+          {!adding && <button type="button" className="secondary" onClick={openList} disabled={busy}>
+            {accounts ? "Обновить список" : problem ? "Повторить" : "Открыть список"}
+          </button>}
+          <button type="button" onClick={toggleAdding} disabled={busy} aria-expanded={adding}
+            className={adding ? "secondary" : ""}>
+            {adding ? "Отмена" : "Добавить пользователя"}
+          </button>
+        </div>
       </div>
-      {busy && <p className="muted" role="status">Обновляем список…</p>}
+      {adding && <div className="create-account">
+        <AccountForm registration embedded onSubmit={addAccount} />
+      </div>}
+      {busy && !adding && <p className="muted" role="status">Обновляем список…</p>}
       {problem && <p role="alert" className="notice error">{problem}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
-      {accounts && <AccountTable accounts={accounts} currentId={user.id} busy={busy} onSelect={setSelected} />}
+      {accounts && !adding && <AccountTable accounts={accounts} currentId={user.id} busy={busy} onSelect={setSelected} />}
       {selected && <ConfirmDialog title={actionLabel(selected) + " аккаунт?"}
         message={<><strong><bdi>{selected.email}</bdi></strong><br />{selected.is_blocked
           ? "Пользователь сможет войти заново."

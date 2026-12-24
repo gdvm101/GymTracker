@@ -57,6 +57,14 @@ class DomainError(Exception):
         self.field = field
 
 
+class AIUnavailable(DomainError):
+    """Only application-defined explanations may be shown to the user."""
+
+    def __init__(self, hint: str):
+        super().__init__("AI_UNAVAILABLE")
+        self.hint = hint
+
+
 def database_code(exc: db_errors.SQLAlchemyError) -> str:
     if isinstance(exc, db_errors.TimeoutError):
         return "STORAGE_UNAVAILABLE"
@@ -94,6 +102,8 @@ def normalize_error(exc: Exception) -> ErrorDTO:
     else:
         code = "INTERNAL_ERROR"
     message = ERRORS[code][1] if code in ERRORS else "Не удалось выполнить запрос."
+    if isinstance(exc, AIUnavailable):
+        message = "AI-помощник временно недоступен. " + exc.hint
     return ErrorDTO(error=ErrorBody(code=code, message=message, details={"field": field} if field else None))
 
 

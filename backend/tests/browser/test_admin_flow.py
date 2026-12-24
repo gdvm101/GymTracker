@@ -37,6 +37,25 @@ def login_athlete(page):
 
 
 @pytest.mark.parametrize("site", ["admin"], indirect=True)
+def test_admin_creates_regular_account_without_switching_session(site, screen, db_engine):
+    page, width = screen
+    sign_in_admin(page, site, db_engine)
+    page.goto(site + "/app/admin")
+    click(page, "Добавить пользователя")
+    page.get_by_label("Электронная почта").fill(ADMIN)
+    page.get_by_label("Пароль", exact=True).fill("ProgramExample")
+    page.get_by_label("Подтверждение пароля").fill("ProgramExample")
+    click(page, "Создать аккаунт")
+    expect(page.get_by_role("alert")).to_have_text("Этот e-mail уже зарегистрирован.")
+    page.get_by_label("Электронная почта").fill(ATHLETE)
+    click(page, "Создать аккаунт")
+    expect(account_row(page, ATHLETE)).to_contain_text("Пользователь")
+    expect(account_row(page, ADMIN)).to_contain_text("Ваш аккаунт")
+    assert page.request.get(site + "/api/v1/users/me").json()["email"] == ADMIN
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.parametrize("site", ["admin"], indirect=True)
 def test_at22_admin_and_athlete_in_separate_sessions(site, screen, db_engine):
     admin, width = screen
     sign_in_admin(admin, site, db_engine)

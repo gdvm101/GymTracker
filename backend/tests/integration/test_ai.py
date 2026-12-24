@@ -36,6 +36,7 @@ class TestAI:
         monkeypatch.setenv("AI_API_URL", ENDPOINT)
         monkeypatch.setenv("AI_API_KEY", "server-only-key")
         monkeypatch.setenv("AI_MODEL", "test-model")
+        monkeypatch.setenv("AI_TIMEOUT_SECONDS", "45")
         get_settings.cache_clear()
 
     @pytest.fixture
@@ -80,7 +81,7 @@ class TestAI:
             assert request.method == "POST" and str(request.url) == ENDPOINT
             assert request.headers["Authorization"] == "Bearer server-only-key"
             assert "Cookie" not in request.headers and "X-CSRF-Token" not in request.headers
-            assert set(request.extensions["timeout"].values()) == {10}
+            assert set(request.extensions["timeout"].values()) == {45}
             payload = json.loads(request.content)
             assert set(payload) == {"model", "messages"} and payload["model"] == "test-model"
             system, user = payload["messages"]
@@ -151,6 +152,19 @@ class TestAI:
         assert len(owner.get(WORKOUTS).json()["items"]) == 2
         provider(lambda req: reply("Снова работает"))
         assert owner.post(ANSWER, json=QUESTION).json()["text"] == "Снова работает"
+
+    def test_timeout_and_quota_messages(self, provider, member):
+        owner = member("Анна", "alice").http
+
+        def timeout(request):
+            raise httpx.ReadTimeout("Секрет провайдера")
+
+        provider(timeout)
+        error = owner.post(ANSWER, json=QUESTION).json()["error"]
+        assert error["code"] == "AI_UNAVAILABLE" and "45 с" in error["message"]
+        provider(lambda request: httpx.Response(429, text="Секрет провайдера"))
+        error = owner.post(ANSWER, json=QUESTION).json()["error"]
+        assert "HTTP 429" in error["message"] and "Секрет провайдера" not in error["message"]
 
     def test_provider_wait_does_not_lock_diary(self, provider, member):
         owner = member("Анна", "alice").http
