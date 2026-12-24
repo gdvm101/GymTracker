@@ -1,0 +1,268 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="68" time="1784.991" timestamp="2026-12-24T13:35:08.772236+03:00"><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[chromium-wide-program_delete]" time="62.876" /><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-wide]" time="59.355" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[chromium-wide-workout_delete]" time="71.547" /><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-wide]" time="62.298" /><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[chromium-mobile]" time="56.404" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[chromium-mobile-program_delete]" time="61.281" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[chromium-mobile-workout_delete]" time="72.082" /><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[chromium-mobile]" time="79.306"><failure message="AssertionError: Page URL expected to be 'http://127.0.0.1/app'&#10;Actual value: http://127.0.0.1/login &#10;Call log:&#10;  - Expect &quot;to_have_url&quot; with timeout 5000ms&#10;    10 × locator resolved to &lt;html lang=&quot;ru&quot;&gt;…&lt;/html&gt;&#10;       - unexpected value &quot;http://127.0.0.1/login&quot;&#10;&#10;Aria snapshot:&#10;- banner:&#10;  - link &quot;GymTracker, главная&quot;:&#10;    - /url: /&#10;    - text: GymTracker&#10;  - navigation &quot;Вход и регистрация&quot;:&#10;    - link &quot;Войти&quot;:&#10;      - /url: /login&#10;    - link &quot;Регистрация&quot;:&#10;      - /url: /register&#10;- main:&#10;  - status: Проверяем сеанс…&#10;- contentinfo:&#10;  - text: Учебный проект ПетрГУ&#10;  - link &quot;Состояние подключения&quot;:&#10;    - /url: /status">tests/browser/test_ui_regressions.py:40: in test_gt002_login_error_focus
+    expect(page).to_have_url(site + "/app")
+E   AssertionError: Page URL expected to be 'http://127.0.0.1/app'
+E   Actual value: http://127.0.0.1/login 
+E   Call log:
+E     - Expect "to_have_url" with timeout 5000ms
+E       10 × locator resolved to &lt;html lang="ru"&gt;…&lt;/html&gt;
+E          - unexpected value "http://127.0.0.1/login"
+E   
+E   Aria snapshot:
+E   - banner:
+E     - link "GymTracker, главная":
+E       - /url: /
+E       - text: GymTracker
+E     - navigation "Вход и регистрация":
+E       - link "Войти":
+E         - /url: /login
+E       - link "Регистрация":
+E         - /url: /register
+E   - main:
+E     - status: Проверяем сеанс…
+E   - contentinfo:
+E     - text: Учебный проект ПетрГУ
+E     - link "Состояние подключения":
+E       - /url: /status</failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-wide]" time="107.617" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[firefox-wide-program_delete]" time="118.720"><failure message="AssertionError: Locator expected to be visible&#10;Actual value: None&#10;Error: element(s) not found &#10;Call log:&#10;  - Expect &quot;to_be_visible&quot; with timeout 5000ms&#10;  - waiting for get_by_text(&quot;Программа сохранена.&quot;, exact=True)&#10;&#10;Aria snapshot:&#10;- banner:&#10;  - link &quot;GymTracker, главная&quot;:&#10;    - /url: /app&#10;    - text: GymTracker&#10;  - text: Тренировочный дневник athlete@example.test&#10;  - button &quot;Выйти&quot;&#10;- navigation &quot;Личный кабинет&quot;:&#10;  - link &quot;Главная&quot;:&#10;    - /url: /app&#10;  - link &quot;Профиль&quot;:&#10;    - /url: /app/profile&#10;  - link &quot;Упражнения&quot;:&#10;    - /url: /app/exercises&#10;  - link &quot;Программы&quot;:&#10;    - /url: /app/programs&#10;  - link &quot;Тренировка&quot;:&#10;    - /url: /app/workouts/new&#10;  - link &quot;История&quot;:&#10;    - /url: /app/workouts&#10;  - ">tests/browser/test_saved_notice_flow.py:29: in test_gt003_deleted_program_has_no_saved_notice
+    remove_and_reload(page, site, headers, "programs", "Программа сохранена.", "У вас пока нет программ.")
+tests/browser/test_saved_notice_flow.py:10: in remove_and_reload
+    expect(notice).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" with timeout 5000ms
+E     - waiting for get_by_text("Программа сохранена.", exact=True)
+E   
+E   Aria snapshot:
+E   - banner:
+E     - link "GymTracker, главная":
+E       - /url: /app
+E       - text: GymTracker
+E     - text: Тренировочный дневник athlete@example.test
+E     - button "Выйти"
+E   - navigation "Личный кабинет":
+E     - link "Главная":
+E       - /url: /app
+E     - link "Профиль":
+E       - /url: /app/profile
+E     - link "Упражнения":
+E       - /url: /app/exercises
+E     - link "Программы":
+E       - /url: /app/programs
+E     - link "Тренировка":
+E       - /url: /app/workouts/new
+E     - link "История":
+E       - /url: /app/workouts
+E     - link "Статистика":
+E       - /url: /app/stats
+E   - main:
+E     - heading "Редактор программы" [level=1]
+E     - paragraph: Сохранение программы не создаёт тренировку.
+E     - group:
+E       - text: Название программы
+E       - textbox "Название программы":
+E         - /placeholder: Например, Тренировка груди
+E         - text: Вечерний план
+E       - heading "Упражнения программы" [level=2]
+E       - paragraph: Можно сохранить пустую программу и добавить упражнения позже.
+E       - </failure></testcase><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-wide]" time="111.083" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[firefox-wide-workout_delete]" time="135.878" /><testcase classname="tests.browser.test_ui_regressions" name="test_gt001_program_title_fits_viewport[firefox-mobile]" time="102.386"><failure message="AssertionError: Locator expected to be visible&#10;Actual value: None&#10;Error: element(s) not found &#10;Call log:&#10;  - Expect &quot;to_be_visible&quot; with timeout 5000ms&#10;  - waiting for get_by_role(&quot;heading&quot;, name=&quot;ЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖ&quot;, exact=True)&#10;&#10;Aria snapshot:&#10;- banner:&#10;  - link &quot;GymTracker, главная&quot;:&#10;    - /url: /app&#10;    - text: GymTracker&#10;  - text: athlete@example.test&#10;  - button &quot;Выйти&quot;&#10;  - button &quot;Меню&quot;&#10;- main:&#10;  - heading &quot;Просмотр программы&quot; [level=1]&#10;  - status: Загружаем…&#10;  - link &quot;К программам&quot;:&#10;    - /url: /app/programs">tests/browser/test_ui_regressions.py:16: in test_gt001_program_title_fits_viewport
+    expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" with timeout 5000ms
+E     - waiting for get_by_role("heading", name="ЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖЖ", exact=True)
+E   
+E   Aria snapshot:
+E   - banner:
+E     - link "GymTracker, главная":
+E       - /url: /app
+E       - text: GymTracker
+E     - text: athlete@example.test
+E     - button "Выйти"
+E     - button "Меню"
+E   - main:
+E     - heading "Просмотр программы" [level=1]
+E     - status: Загружаем…
+E     - link "К программам":
+E       - /url: /app/programs</failure></testcase><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt003_deleted_program_has_no_saved_notice[firefox-mobile-program_delete]" time="137.657" /><testcase classname="tests.browser.test_ui_regressions" name="test_gt002_login_error_focus[firefox-mobile]" time="126.604" /><testcase classname="tests.browser.test_saved_notice_flow" name="test_gt004_deleted_workout_has_no_saved_notice[firefox-mobile-workout_delete]" time="114.542"><failure message="AssertionError: Locator expected to be visible&#10;Actual value: None&#10;Error: element(s) not found &#10;Call log:&#10;  - Expect &quot;to_be_visible&quot; with timeout 5000ms&#10;  - waiting for get_by_text(&quot;Тренировка сохранена.&quot;, exact=True)&#10;&#10;Aria snapshot:&#10;- banner:&#10;  - link &quot;GymTracker, главная&quot;:&#10;    - /url: /app&#10;    - text: GymTracker&#10;  - text: athlete@example.test&#10;  - button &quot;Выйти&quot;&#10;  - button &quot;Меню&quot;&#10;- main:&#10;  - heading &quot;История тренировок&quot; [level=1]&#10;  - link &quot;Начать тренировку&quot;:&#10;    - /url: /app/workouts/new&#10;  - heading &quot;Сохранённые тренировки&quot; [level=2]&#10;  - status: Загружаем…">tests/browser/test_saved_notice_flow.py:41: in test_gt004_deleted_workout_has_no_saved_notice
+    remove_and_reload(page, site, headers, "workouts", "Тренировка сохранена.", "Тренировок пока нет.")
+tests/browser/test_saved_notice_flow.py:10: in remove_and_reload
+    expect(notice).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" with timeout 5000ms
+E     - waiting for get_by_text("Тренировка сохранена.", exact=True)
+E   
+E   Aria snapshot:
+E   - banner:
+E     - link "GymTracker, главная":
+E       - /url: /app
+E       - text: GymTracker
+E     - text: athlete@example.test
+E     - button "Выйти"
+E     - button "Меню"
+E   - main:
+E     - heading "История тренировок" [level=1]
+E     - link "Начать тренировку":
+E       - /url: /app/workouts/new
+E     - heading "Сохранённые тренировки" [level=2]
+E     - status: Загружаем…</failure></testcase><testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[chromium-wide-expanded]" time="98.093" /><testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[chromium-mobile-remember_me]" time="72.578"><failure message="AssertionError: Page URL expected to be 'http://127.0.0.1/app'&#10;Actual value: http://127.0.0.1/login &#10;Call log:&#10;  - Expect &quot;to_have_url&quot; with timeout 5000ms&#10;    8 × locator resolved to &lt;html lang=&quot;ru&quot;&gt;…&lt;/html&gt;&#10;      - unexpected value &quot;http://127.0.0.1/login&quot;&#10;&#10;Aria snapshot:&#10;- banner:&#10;  - link &quot;GymTracker, главная&quot;:&#10;    - /url: /&#10;    - text: GymTracker&#10;  - navigation &quot;Вход и регистрация&quot;:&#10;    - link &quot;Войти&quot;:&#10;      - /url: /login&#10;    - link &quot;Регистрация&quot;:&#10;      - /url: /register&#10;- main:&#10;  - heading &quot;Вход в GymTracker&quot; [level=1]&#10;  - paragraph: Введите данные своей учётной записи.&#10;  - group:&#10;    - text: Электронная почта&#10;    - textbox &quot;Электронная почта&quot; [disabled]:&#10;      - /placeholder: name@ex">tests/browser/test_remember_flow.py:33: in test_at04_remember_login_until_logout
+    expect(page).to_have_url(site + "/app")
+E   AssertionError: Page URL expected to be 'http://127.0.0.1/app'
+E   Actual value: http://127.0.0.1/login 
+E   Call log:
+E     - Expect "to_have_url" with timeout 5000ms
+E       8 × locator resolved to &lt;html lang="ru"&gt;…&lt;/html&gt;
+E         - unexpected value "http://127.0.0.1/login"
+E   
+E   Aria snapshot:
+E   - banner:
+E     - link "GymTracker, главная":
+E       - /url: /
+E       - text: GymTracker
+E     - navigation "Вход и регистрация":
+E       - link "Войти":
+E         - /url: /login
+E       - link "Регистрация":
+E         - /url: /register
+E   - main:
+E     - heading "Вход в GymTracker" [level=1]
+E     - paragraph: Введите данные своей учётной записи.
+E     - group:
+E       - text: Электронная почта
+E       - textbox "Электронная почта" [disabled]:
+E         - /placeholder: name@example.com
+E         - text: return@example.test
+E       - text: Пароль
+E       - textbox "Пароль" [disabled]: SessionExample
+E       - checkbox "Запомнить меня" [checked] [disabled]
+E       - text: Запомнить меня
+E       - button "Отправляем…" [disabled]
+E     - paragraph:
+E       - text: Нет аккаунта?
+E       - link "Зарегистрироваться":
+E         - /url: /register
+E   - contentinfo:
+E     - text: Учебный проект ПетрГУ
+E     - link "Состояние подключения":
+E       - /url: /status</failure></testcase><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-mobile-expanded]" time="73.054"><failure message="AssertionError: Locator expected to have count '3'&#10;Actual value: 0 &#10;Call log:&#10;  - Expect &quot;to_have_count&quot; with timeout 5000ms&#10;  - waiting for get_by_role(&quot;table&quot;, name=&quot;Сохранённые тренировки&quot;).locator(&quot;tbody tr&quot;)&#10;    5 × locator resolved to 0 elements&#10;      - unexpected value &quot;0&quot;">tests/browser/test_history_flow.py:60: in test_at16_combine_filters_and_clear_each
+    expect(history_rows(page)).to_have_count(3)
+E   AssertionError: Locator expected to have count '3'
+E   Actual value: 0 
+E   Call log:
+E     - Expect "to_have_count" with timeout 5000ms
+E     - waiting for get_by_role("table", name="Сохранённые тренировки").locator("tbody tr")
+E       5 × locator resolved to 0 elements
+E         - unexpected value "0"</failure></testcase><testcase classname="tests.browser.test_groups_flow" name="test_at24_three_members_two_visible_scores_and_exit[chromium-mobile-groups,friends,privacy]" time="164.326" /><testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[firefox-wide-remember_me]" time="157.824"><failure message="AssertionError: Page URL expected to be 'http://127.0.0.1/app'&#10;Actual value: http://127.0.0.1/login &#10;Call log:&#10;  - Expect &quot;to_have_url&quot; with timeout 5000ms&#10;    4 × locator resolved to &lt;html lang=&quot;ru&quot;&gt;…&lt;/html&gt;&#10;      - unexpected value &quot;http://127.0.0.1/login&quot;&#10;&#10;Aria snapshot:&#10;- banner:&#10;  - link &quot;GymTracker, главная&quot;:&#10;    - /url: /&#10;    - text: GymTracker&#10;  - text: Тренировки и прогресс в одном месте&#10;  - navigation &quot;Вход и регистрация&quot;:&#10;    - link &quot;Войти&quot;:&#10;      - /url: /login&#10;    - link &quot;Регистрация&quot;:&#10;      - /url: /register&#10;- main:&#10;  - heading &quot;Вход в GymTracker&quot; [level=1]&#10;  - paragraph: Введите данные своей учётной записи.&#10;  - group:&#10;    - text: Электронная почта&#10;    - textbox &quot;Электронная по">tests/browser/test_remember_flow.py:33: in test_at04_remember_login_until_logout
+    expect(page).to_have_url(site + "/app")
+E   AssertionError: Page URL expected to be 'http://127.0.0.1/app'
+E   Actual value: http://127.0.0.1/login 
+E   Call log:
+E     - Expect "to_have_url" with timeout 5000ms
+E       4 × locator resolved to &lt;html lang="ru"&gt;…&lt;/html&gt;
+E         - unexpected value "http://127.0.0.1/login"
+E   
+E   Aria snapshot:
+E   - banner:
+E     - link "GymTracker, главная":
+E       - /url: /
+E       - text: GymTracker
+E     - text: Тренировки и прогресс в одном месте
+E     - navigation "Вход и регистрация":
+E       - link "Войти":
+E         - /url: /login
+E       - link "Регистрация":
+E         - /url: /register
+E   - main:
+E     - heading "Вход в GymTracker" [level=1]
+E     - paragraph: Введите данные своей учётной записи.
+E     - group:
+E       - text: Электронная почта
+E       - textbox "Электронная почта" [disabled]:
+E         - /placeholder: name@example.com
+E         - text: return@example.test
+E       - text: Пароль
+E       - textbox "Пароль" [disabled]: SessionExample
+E       - checkbox "Запомнить меня" [checked] [disabled]
+E       - text: Запомнить меня
+E       - button "Отправляем…" [disabled]
+E     - paragraph:
+E       - text: Нет аккаунта?
+E       - link "Зарегистрироваться":
+E         - /url: /register
+E   - contentinfo:
+E     - text: Учебный проект ПетрГУ
+E     - link "Состояние подключения":
+E       - /url: /status</failure></testcase><testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[chromium-mobile-expanded]" time="144.334" /><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-wide-expanded]" time="170.674"><failure message="playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;) resolved to 2 elements:&#10;    1) &lt;select id=&quot;chart-period&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Период&quot;, exact=True)&#10;    2) &lt;select id=&quot;history-exercise&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Упражнение&quot;)&#10;&#10;Call log:&#10;  - waiting for get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;)">tests/browser/test_history_flow.py:61: in test_at16_combine_filters_and_clear_each
+    set_range(page, "2026-10-10", "2026-10-11")
+tests/browser/test_charts_flow.py:37: in set_range
+    form.get_by_role("combobox").select_option(label="Свой период")
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:20069: in select_option
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_locator.py:633: in select_option
+    return await self._frame.select_option(
+&lt;site-packages&gt;/playwright/_impl/_frame.py:814: in select_option
+    return await self._channel.send("selectOption", self._timeout, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role("form", name="Выбор периода").get_by_role("combobox") resolved to 2 elements:
+E       1) &lt;select id="chart-period"&gt;…&lt;/select&gt; aka get_by_label("Период", exact=True)
+E       2) &lt;select id="history-exercise"&gt;…&lt;/select&gt; aka get_by_label("Упражнение")
+E   
+E   Call log:
+E     - waiting for get_by_role("form", name="Выбор периода").get_by_role("combobox")</failure></testcase><testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[firefox-mobile-remember_me]" time="231.512" /><testcase classname="tests.browser.test_groups_flow" name="test_at24_three_members_two_visible_scores_and_exit[firefox-wide-groups,friends,privacy]" time="258.120" /><testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[firefox-wide-expanded]" time="189.770" /><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[firefox-mobile-expanded]" time="108.396"><failure message="playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;) resolved to 2 elements:&#10;    1) &lt;select id=&quot;chart-period&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Период&quot;, exact=True)&#10;    2) &lt;select id=&quot;history-exercise&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Упражнение&quot;)&#10;&#10;Call log:&#10;  - waiting for get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;)">tests/browser/test_history_flow.py:61: in test_at16_combine_filters_and_clear_each
+    set_range(page, "2026-10-10", "2026-10-11")
+tests/browser/test_charts_flow.py:37: in set_range
+    form.get_by_role("combobox").select_option(label="Свой период")
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:20069: in select_option
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_locator.py:633: in select_option
+    return await self._frame.select_option(
+&lt;site-packages&gt;/playwright/_impl/_frame.py:814: in select_option
+    return await self._channel.send("selectOption", self._timeout, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role("form", name="Выбор периода").get_by_role("combobox") resolved to 2 elements:
+E       1) &lt;select id="chart-period"&gt;…&lt;/select&gt; aka get_by_label("Период", exact=True)
+E       2) &lt;select id="history-exercise"&gt;…&lt;/select&gt; aka get_by_label("Упражнение")
+E   
+E   Call log:
+E     - waiting for get_by_role("form", name="Выбор периода").get_by_role("combobox")</failure></testcase><testcase classname="tests.browser.test_remember_flow" name="test_at04_remember_login_until_logout[chromium-wide-remember_me]" time="95.416" /><testcase classname="tests.browser.test_history_flow" name="test_at15_edit_and_delete_workout[firefox-mobile-expanded]" time="170.737" /><testcase classname="tests.browser.test_ai_flow" name="test_at25_three_modes_text_only_and_unchanged_diary[chromium-wide-True]" time="85.828" /><testcase classname="tests.browser.test_groups_flow" name="test_at24_three_members_two_visible_scores_and_exit[chromium-wide-groups,friends,privacy]" time="132.578" /><testcase classname="tests.browser.test_groups_flow" name="test_at24_three_members_two_visible_scores_and_exit[firefox-mobile-groups,friends,privacy]" time="215.524" /><testcase classname="tests.browser.test_history_flow" name="test_at16_combine_filters_and_clear_each[chromium-wide-expanded]" time="67.015"><failure message="playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;) resolved to 2 elements:&#10;    1) &lt;select id=&quot;chart-period&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Период&quot;, exact=True)&#10;    2) &lt;select id=&quot;history-exercise&quot;&gt;…&lt;/select&gt; aka get_by_label(&quot;Упражнение&quot;)&#10;&#10;Call log:&#10;  - waiting for get_by_role(&quot;form&quot;, name=&quot;Выбор периода&quot;).get_by_role(&quot;combobox&quot;)">tests/browser/test_history_flow.py:61: in test_at16_combine_filters_and_clear_each
+    set_range(page, "2026-10-10", "2026-10-11")
+tests/browser/test_charts_flow.py:37: in set_range
+    form.get_by_role("combobox").select_option(label="Свой период")
+&lt;site-packages&gt;/playwright/sync_api/_generated.py:20069: in select_option
+    self._sync(
+&lt;site-packages&gt;/playwright/_impl/_locator.py:633: in select_option
+    return await self._frame.select_option(
+&lt;site-packages&gt;/playwright/_impl/_frame.py:814: in select_option
+    return await self._channel.send("selectOption", self._timeout, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;site-packages&gt;/playwright/_impl/_connection.py:76: in send
+    return await self._connection.wrap_api_call(
+&lt;site-packages&gt;/playwright/_impl/_connection.py:632: in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E   playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_role("form", name="Выбор периода").get_by_role("combobox") resolved to 2 elements:
+E       1) &lt;select id="chart-period"&gt;…&lt;/select&gt; aka get_by_label("Период", exact=True)
+E       2) &lt;select id="history-exercise"&gt;…&lt;/select&gt; aka get_by_label("Упражнение")
+E   
+E   Call log:
+E     - waiting for get_by_role("form", name="Выбор периода").get_by_role("combobox")</failure></testcase><testcase classname="tests.browser.test_ai_flow" name="test_at25_three_modes_text_only_and_unchanged_diary[chromium-mobile-True]" time="93.033" /><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[chromium-mobile-off]" time="60.233" /><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[firefox-wide-off]" time="102.676" /><testcase classname="tests.browser.test_ai_flow" name="test_at25_three_modes_text_only_and_unchanged_diary[firefox-wide-True]" time="128.507"><failure message="AssertionError: Locator expected to have text '['10.10.2026', '09.10.2026']'&#10;Actual value: [] &#10;Call log:&#10;  - Expect &quot;to_have_text&quot; with timeout 5000ms&#10;  - waiting for get_by_role(&quot;table&quot;, name=&quot;Сохранённые тренировки&quot;).locator(&quot;tbody tr&quot;).locator(&quot;time&quot;)&#10;    11 × locator resolved to 0 elements">tests/browser/test_ai_flow.py:71: in test_at25_three_modes_text_only_and_unchanged_diary
+    expect(history_rows(page).locator("time")).to_have_text(["10.10.2026", "09.10.2026"])
+E   AssertionError: Locator expected to have text '['10.10.2026', '09.10.2026']'
+E   Actual value: [] 
+E   Call log:
+E     - Expect "to_have_text" with timeout 5000ms
+E     - waiting for get_by_role("table", name="Сохранённые тренировки").locator("tbody tr").locator("time")
+E       11 × locator resolved to 0 elements</failure></testcase><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[chromium-mobile-timeout]" time="69.774" /><testcase classname="tests.browser.test_ai_flow" name="test_at25_three_modes_text_only_and_unchanged_diary[firefox-mobile-True]" time="126.777" /><testcase classname="tests.browser.test_notifications_flow" name="test_at27_refresh_open_both_events_and_revisit_processed_request[chromium-wide-notifications,achievements,friends]" time="88.210" /><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[firefox-wide-timeout]" time="106.715" /><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[chromium-wide-off]" time="57.471" /><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[firefox-mobile-off]" time="92.546" /><testcase classname="tests.browser.test_notifications_flow" name="test_at27_refresh_open_both_events_and_revisit_processed_request[chromium-mobile-notifications,achievements,friends]" time="83.137" /><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[chromium-wide-timeout]" time="54.570" /><testcase classname="tests.browser.test_notifications_flow" name="test_at27_refresh_open_both_events_and_revisit_processed_request[firefox-wide-notifications,achievements,friends]" time="130.797" /><testcase classname="tests.browser.test_ai_flow" name="test_at26_diary_works_without_provider[firefox-mobile-timeout]" time="86.330" /><testcase classname="tests.browser.test_workout_delete_flow" name="test_at15_edit_cancel_confirm_and_recalculate[chromium-mobile-workout_edit,workout_delete,charts,volume,records,profile_progress,achievements]" time="68.353" /><testcase classname="tests.browser.test_notifications_flow" name="test_at27_refresh_open_both_events_and_revisit_processed_request[firefox-mobile-notifications,achievements,friends]" time="134.421" /><testcase classname="tests.browser.test_workout_delete_flow" name="test_at15_edit_cancel_confirm_and_recalculate[chromium-wide-workout_edit,workout_delete,charts,volume,records,profile_progress,achievements]" time="74.235" /><testcase classname="tests.browser.test_workout_delete_flow" name="test_at15_edit_cancel_confirm_and_recalculate[firefox-wide-workout_edit,workout_delete,charts,volume,records,profile_progress,achievements]" time="110.539" /><testcase classname="tests.browser.test_workout_delete_flow" name="test_at15_edit_cancel_confirm_and_recalculate[firefox-mobile-workout_edit,workout_delete,charts,volume,records,profile_progress,achievements]" time="116.844" /><testcase classname="tests.browser.test_workout_edit_flow" name="test_at15_edit_from_history_and_recalculate[chromium-wide-workout_edit,charts,volume,records,achievements]" time="53.254" /><testcase classname="tests.browser.test_workout_edit_flow" name="test_at15_edit_from_history_and_recalculate[firefox-wide-workout_edit,charts,volume,records,achievements]" time="85.158" /><testcase classname="tests.browser.test_workout_edit_flow" name="test_at15_edit_from_history_and_recalculate[chromium-mobile-workout_edit,charts,volume,records,achievements]" time="52.322" /><testcase classname="tests.browser.test_history_filters_flow" name="test_at16_both_filters_reload_details_and_independent_reset[chromium-wide-history_filters]" time="54.797" /><testcase classname="tests.browser.test_workout_edit_flow" name="test_at15_edit_from_history_and_recalculate[firefox-mobile-workout_edit,charts,volume,records,achievements]" time="86.058" /><testcase classname="tests.browser.test_history_filters_flow" name="test_at16_both_filters_reload_details_and_independent_reset[chromium-mobile-history_filters]" time="57.942" /><testcase classname="tests.browser.test_history_filters_flow" name="test_at16_both_filters_reload_details_and_independent_reset[firefox-wide-history_filters]" time="94.047" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[chromium-wide-persistent-remember_me]" time="53.240" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[chromium-mobile-persistent-remember_me]" time="57.805" /><testcase classname="tests.browser.test_history_filters_flow" name="test_at16_both_filters_reload_details_and_independent_reset[firefox-mobile-history_filters]" time="100.919" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[chromium-mobile-session-remember_me]" time="50.233" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[chromium-wide-session-remember_me]" time="50.711" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[firefox-wide-session-remember_me]" time="106.779" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[firefox-mobile-persistent-remember_me]" time="120.000" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[firefox-mobile-session-remember_me]" time="114.140" /><testcase classname="tests.browser.test_remember_me_flow" name="test_at04_restart_browser_with_same_profile[firefox-wide-persistent-remember_me]" time="113.597" /></testsuite></testsuites>
