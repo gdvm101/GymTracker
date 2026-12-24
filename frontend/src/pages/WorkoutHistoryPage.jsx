@@ -72,7 +72,7 @@ export default function WorkoutHistoryPage() {
   }
 
   function openWorkout() {
-    navigate("/app/workouts/" + selected.id, { state: { historySearch } });
+    navigate("/app/workouts/" + selected.id, { state: { historySearch, selectedId: selected.id } });
   }
 
   return <>

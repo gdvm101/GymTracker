@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => {
   const clientEnv = loadEnv(mode, process.cwd(), "VITE_");
   const features = clientEnv.VITE_FEATURES ?? env.FEATURES ?? "";
   const enabled = features.split(",").map(name => name.trim());
+  const aiEnabled = clientEnv.VITE_AI_ENABLED ?? env.AI_ENABLED ?? "false";
   // The browser uses the same calendar day as the measurement service.
   return {
     plugins: [react()],
@@ -29,7 +30,7 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.GYMTRACKER_HISTORY_FILTERS": enabled.includes("history_filters"),
       "import.meta.env.GYMTRACKER_REMEMBER_ME": enabled.includes("remember_me"),
       "import.meta.env.GYMTRACKER_APP_TZ": JSON.stringify(env.APP_TZ ?? "Europe/Moscow"),
-      "import.meta.env.VITE_AI_ENABLED": JSON.stringify(clientEnv.VITE_AI_ENABLED ?? env.AI_ENABLED ?? "false"),
+      "import.meta.env.GYMTRACKER_AI": /^(1|true|t|yes|y|on)$/i.test(aiEnabled),
     },
     server: {
       proxy: { "/api/v1": { target: process.env.GYMTRACKER_API_TARGET ?? "http://127.0.0.1:8000" } },

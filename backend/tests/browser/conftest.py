@@ -43,7 +43,12 @@ def wait_ready(process, url):
 
 
 @pytest.fixture
-def site(db_engine, request):
+def ai_enabled():
+    return False
+
+
+@pytest.fixture
+def site(db_engine, request, ai_enabled):
     with socket.socket() as backend_socket, socket.socket() as frontend_socket:
         backend_socket.bind(("127.0.0.1", 0))
         frontend_socket.bind(("127.0.0.1", 0))
@@ -58,13 +63,16 @@ def site(db_engine, request):
     old_options = db_engine.url.query.get("options", "")
     url = db_engine.url.update_query_dict({"options": (old_options + " -csearch_path=" + schema).strip()})
     features = getattr(request, "param", "")
+    ai_flag = "true" if ai_enabled else "false"
     env = {**os.environ, "DATABASE_URL": url.render_as_string(hide_password=False), "FRONTEND_ORIGIN": origin,
-           "FEATURES": features, "VITE_FEATURES": features, "AI_ENABLED": "false", "VITE_AI_ENABLED": "false",
+           "FEATURES": features, "VITE_FEATURES": features, "AI_ENABLED": ai_flag, "VITE_AI_ENABLED": ai_flag,
+           "AI_API_URL": "https://provider.invalid/chat/completions", "AI_API_KEY": "test-key", "AI_MODEL": "test",
            "SESSION_COOKIE_SECURE": "false", "GYMTRACKER_API_TARGET": api}
+    application = "tests.browser.ai_provider:app" if ai_enabled else "app.main:app"
     frontend = BACKEND_DIR.parent / "frontend"
     with ExitStack() as processes:
         backend = processes.enter_context(server(
-            [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", api_port, "--no-access-log"],
+            [sys.executable, "-m", "uvicorn", application, "--host", "127.0.0.1", "--port", api_port, "--no-access-log"],
             BACKEND_DIR, env))
         wait_ready(backend, api + "/api/v1/health")
         vite = processes.enter_context(server(

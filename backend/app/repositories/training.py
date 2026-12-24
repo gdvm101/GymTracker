@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+from itertools import groupby
 
 from sqlalchemy import delete, distinct, func, select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -151,6 +152,29 @@ class TrainingRepository:
                                  .correlate(Workout).exists())
             statement = statement.where(includes_exercise)
         return self.db.execute(statement).mappings().all()
+
+    def history_context(self, user_id: int, date_from: date | None, date_to: date | None) -> list[dict]:
+        # Limit sessions before joining the sets, so the oldest session is still complete.
+        period = self._workouts_in_period(select(Workout.id, Workout.date), user_id, date_from, date_to)
+        recent = period.order_by(Workout.date.desc(), Workout.id.desc()).limit(20).subquery()
+        statement = (select(recent.c.id, recent.c.date, WorkoutExercise.position, Exercise.name,
+                            WorkoutSet.set_number, WorkoutSet.repetitions, WorkoutSet.weight)
+                     .select_from(recent)
+                     .join(WorkoutExercise, WorkoutExercise.workout_id == recent.c.id)
+                     .join(Exercise, Exercise.id == WorkoutExercise.exercise_id)
+                     .join(WorkoutSet, WorkoutSet.workout_exercise_id == WorkoutExercise.id)
+                     .order_by(recent.c.date.desc(), recent.c.id.desc(), WorkoutExercise.position,
+                               WorkoutSet.set_number))
+        workouts = []
+        for (_, day), rows in groupby(self.db.execute(statement), lambda row: (row.id, row.date)):
+            exercises = []
+            for (_, name), sets in groupby(rows, lambda row: (row.position, row.name)):
+                exercises.append({"name": name, "sets": [
+                    {"set_number": row.set_number, "repetitions": row.repetitions, "weight_kg": float(row.weight)}
+                    for row in sets
+                ]})
+            workouts.append({"date": day.isoformat(), "exercises": exercises})
+        return workouts
 
     def get_workout(self, user_id: int, workout_id: int):
         statement = (select(Workout, WorkoutExercise, Exercise.name, WorkoutSet).select_from(Workout)
