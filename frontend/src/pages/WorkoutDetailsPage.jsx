@@ -32,7 +32,7 @@ function WorkoutDetails({ id, edit }) {
   if (result.status !== "ready") return <div className="panel">
     {result.error?.status === 404 || result.error?.status === 422
       ? <p role="alert">Запись не найдена.</p> : <ReadStatus result={result} />}
-    <Link to={historyPath}>Вернуться к истории</Link>
+    <Link to={historyPath} state={{ selectedId: state?.updatedId }}>Вернуться к истории</Link>
   </div>;
   const workout = result.data;
   if (import.meta.env.GYMTRACKER_WORKOUT_EDIT && edit) return <>

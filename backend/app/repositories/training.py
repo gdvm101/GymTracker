@@ -1,4 +1,3 @@
-from contextlib import contextmanager
 from datetime import date
 from decimal import Decimal
 
@@ -7,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Exercise, Program, ProgramExercise, Workout, WorkoutExercise, WorkoutSet
+from app.db.session import transaction
 from app.schemas.training import ExerciseInputDTO, WorkoutCreateDTO, WorkoutExerciseInput, WorkoutFiltersDTO
 
 
@@ -67,15 +67,8 @@ class TrainingRepository:
         return self.db.scalar(select(Program).where(Program.id == program_id, Program.user_id == user_id)
                               .with_for_update())
 
-    @contextmanager
     def transaction(self):
-        # Session validation has already opened this request's transaction.
-        try:
-            yield
-            self.db.commit()
-        except Exception:
-            self.db.rollback()
-            raise
+        return transaction(self.db)
 
     def insert_program(self, user_id: int, name: str) -> Program:
         program = Program(user_id=user_id, name=name)
