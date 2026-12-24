@@ -15,6 +15,17 @@ class AchievementDTO(BaseModel):
     awarded_at: AwareDatetime
 
 
+NotificationKind = Literal["achievement_awarded", "friend_request"]
+
+
+class NotificationDTO(BaseModel):
+    id: RecordId
+    kind: NotificationKind
+    subject_id: str
+    title: str
+    created_at: AwareDatetime
+
+
 class UserSearchQuery(InputDTO):
     q: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120,
                                          pattern=r"^[^\x00]+$")]

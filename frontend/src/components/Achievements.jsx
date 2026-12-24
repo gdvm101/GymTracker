@@ -6,7 +6,7 @@ import ReadStatus from "./ReadStatus.jsx";
 export default function Achievements() {
   const result = useApiRead(listAwards);
   return <section className="panel profile-achievements" aria-labelledby="profile-achievements">
-    <h2 id="profile-achievements">Мои достижения</h2>
+    <h2 id="profile-achievements" tabIndex={-1}>Мои достижения</h2>
     <ReadStatus result={result} />
     {result.status === "ready" && (result.data.length ? (
       <div className="table-wrap"><table className="progress-table" aria-label="Полученные достижения">

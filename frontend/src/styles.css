@@ -133,6 +133,21 @@ input[aria-invalid=true], textarea[aria-invalid=true] { border-color: #a53635; }
 .friends-grid .text-action { color: var(--forest); min-height: 32px; }
 .friends-grid .button-row { gap: 8px; }
 .friends-grid .button-row button { padding-inline: 12px; }
+#profile-achievements, #incoming-title { scroll-margin-top: 32px; }
+.events-table { margin: 18px 0; }
+.events-table tr { position: relative; }
+.events-table td { padding-block: 16px; }
+.events-table time { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.events-table td:nth-child(2) { font-weight: 650; }
+.events-table tbody tr:is(:hover, :focus-within) { background: #f0f6eb; }
+.events-table a::after { content: ""; position: absolute; inset: 0; }
+@media (max-width: 700px) {
+  .events-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .events-table tbody tr { display: grid; gap: 7px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .events-table td { border: 0; padding: 0; }
+  .events-table td:nth-child(2) { font-size: 1rem; }
+  .events-table time { font-size: .84rem; }
+}
 
 .groups-page .panel + .panel { margin-top: 16px; }
 .groups-page .panel { padding-block: 22px; }

@@ -6,7 +6,7 @@ import ConfirmDialog from "./ConfirmDialog.jsx";
 
 export default function AppLayout() {
   const { user, signOut } = useSession();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const creatingWorkout = useMatch("/app/workouts/new");
   const [menuOpen, setMenuOpen] = useState(false);
   const [dirty, showDirty] = useState(false);
@@ -23,6 +23,12 @@ export default function AppLayout() {
     (edit.current.dirty || edit.current.saving) && currentLocation.pathname !== nextLocation.pathname);
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (hash !== "#profile-achievements" && hash !== "#incoming-title") return;
+    const heading = document.getElementById(hash.slice(1));
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
+  }, [pathname, hash]);
   useEffect(() => {
     if (!menuOpen) return;
     function escape(event) {
@@ -90,6 +96,8 @@ export default function AppLayout() {
           <NavLink to="/app/groups" onClick={() => setMenuOpen(false)}>Группы</NavLink>}
         {import.meta.env.GYMTRACKER_AI &&
           <NavLink to="/app/assistant" onClick={() => setMenuOpen(false)}>AI-помощник</NavLink>}
+        {import.meta.env.GYMTRACKER_NOTIFICATIONS &&
+          <NavLink to="/app/notifications" onClick={() => setMenuOpen(false)}>Уведомления</NavLink>}
       </nav>
       <main className="workspace">
         {logoutError && <div className="notice error" role="alert">{logoutError} <button className="text-action" onClick={askLogout}>Повторить выход</button></div>}

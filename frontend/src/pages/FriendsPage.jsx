@@ -133,7 +133,7 @@ function MyFriends({ friends, busy, onRemove }) {
 
 function IncomingRequests({ incoming, busy, onDecide }) {
   return <section className="panel" aria-labelledby="incoming-title">
-    <h2 id="incoming-title">Входящие запросы</h2>
+    <h2 id="incoming-title" tabIndex={-1}>Входящие запросы</h2>
     <ReadStatus result={incoming} />
     {incoming.status === "ready" && (incoming.data.length
       ? <ul className="friend-list">{incoming.data.map(item => <li key={item.id}>

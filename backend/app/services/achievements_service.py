@@ -2,13 +2,8 @@ from app.db.models_social import UserAchievement
 from app.repositories.social import SocialRepository
 from app.schemas.auth import AuthContext
 from app.schemas.social import AchievementDTO
-
-
-AWARD_RULES = {
-    "workout_1": (1, "Первая тренировка"),
-    "workout_10": (10, "10 тренировок"),
-    "workout_100": (100, "100 тренировок"),
-}
+from app.services.award_rules import AWARD_RULES, award_title
+from app.services.notifications_service import NotificationsService
 
 
 def new_award_codes(count: int, awarded: set[str]) -> list[str]:
@@ -16,8 +11,7 @@ def new_award_codes(count: int, awarded: set[str]) -> list[str]:
 
 
 def award_dto(award: UserAchievement) -> AchievementDTO:
-    _, title = AWARD_RULES[award.code]
-    return AchievementDTO(code=award.code, title=title, awarded_at=award.awarded_at)
+    return AchievementDTO(code=award.code, title=award_title(award.code), awarded_at=award.awarded_at)
 
 
 class AchievementsService:
@@ -30,4 +24,8 @@ class AchievementsService:
     def award_for_workout(self, user_id: int, count: int) -> list[AchievementDTO]:
         awarded = {award.code for award in self.repository.list_awards(user_id)}
         codes = new_award_codes(count, awarded)
-        return [award_dto(award) for award in self.repository.insert_awards(user_id, codes)]
+        grants = self.repository.insert_awards(user_id, codes)
+        notifications = NotificationsService(self.repository)
+        for grant in grants:
+            notifications.record_event(grant.user_id, "achievement_awarded", grant.code)
+        return [award_dto(grant) for grant in grants]
